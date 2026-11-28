@@ -1,17 +1,58 @@
+/**
+ * 数据入口：只认 data/nav.json（人类可手改的纯 JSON）。
+ * 组件内部仍使用 mao_nav 原本的结构（id / order / description），
+ * 由下面的 normalize 负责补齐，改 JSON 的人不需要关心这些内部字段。
+ */
+import navJson from '../../data/nav.json'
 import { mockData as defaultMockData } from './mock_data.js'
 
-function normalizePathSegment(value) {
-  return value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '-')
+const FAVICON_API = 'https://favicon.im/'
+const FALLBACK_SEARCH = ['google', 'baidu', 'bing', 'duckduckgo']
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname
+  } catch {
+    return ''
+  }
 }
 
-const owner = normalizePathSegment(import.meta.env.VITE_GITHUB_OWNER || '')
-const repo = normalizePathSegment(import.meta.env.VITE_GITHUB_REPO || '')
-const scopedDataPath = owner && repo ? `./user_data/${owner}__${repo}.js` : ''
+/** 没写 icon 时：先用 favicon 服务，最终由组件 onerror 兜底成首字 */
+function resolveIcon(site) {
+  if (site.icon) return site.icon
+  const host = hostOf(site.url || '')
+  return host ? `${FAVICON_API}${host}?larger=true` : ''
+}
 
-// 完整版使用“所有者 + 仓库名”的专属文件；静态版可以使用 user_data.js。
-// Vite 构建时如果都找不到，会自动回退到上游默认数据。
-const userDataModules = import.meta.glob(['./user_data.js', './user_data/*.js'], { eager: true })
-const userDataModule = userDataModules[scopedDataPath] ?? userDataModules['./user_data.js']
+export function normalizeNavJson(raw) {
+  const categories = (raw.categories || []).map((cat, ci) => ({
+    id: cat.id || `cat-${ci + 1}`,
+    name: cat.name || '未命名分类',
+    icon: cat.icon || '',
+    order: ci,
+    sites: (cat.sites || []).map((site, si) => ({
+      id: site.id || `site-${ci + 1}-${si + 1}`,
+      name: site.name || '',
+      url: site.url || '',
+      description: site.note ?? site.description ?? '',
+      icon: resolveIcon(site),
+      order: si,
+    })),
+  }))
 
-export const mockData = userDataModule?.mockData ?? defaultMockData
-export const isUsingUserData = Boolean(userDataModule?.mockData)
+  return {
+    title: raw.title || defaultMockData.title,
+    heroTitle: raw.heroTitle || raw.title || defaultMockData.title,
+    icp: raw.footer || '',
+    description: raw.description || '',
+    search: FALLBACK_SEARCH.includes(raw.search?.default) ? raw.search.default : 'bing',
+    theme: raw.theme || { skin: 'glass', mode: 'auto', background: 'bing' },
+    engines: raw.engines || [],
+    categories,
+    _source: 'nav.json',
+    _raw: raw,
+  }
+}
+
+export const mockData = normalizeNavJson(navJson)
+export const isUsingUserData = true

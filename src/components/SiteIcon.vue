@@ -1,0 +1,47 @@
+<script setup>
+import { computed, ref } from 'vue'
+
+const props = defineProps({
+  src: { type: String, default: '' },
+  name: { type: String, default: '' },
+  size: { type: Number, default: 28 },
+})
+
+const failed = ref(false)
+const letter = computed(() => (props.name || '?').trim().slice(0, 1).toUpperCase())
+const showImg = computed(() => Boolean(props.src) && !failed.value)
+
+function onError() {
+  failed.value = true
+}
+</script>
+
+<template>
+  <span class="site-icon" :style="{ width: size + 'px', height: size + 'px' }">
+    <img v-if="showImg" :src="src" :alt="name" loading="lazy" @error="onError" />
+    <i v-else class="letter" :style="{ fontSize: Math.round(size * 0.46) + 'px' }">{{ letter }}</i>
+  </span>
+</template>
+
+<style scoped>
+.site-icon {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--accent-weak);
+  flex: 0 0 auto;
+}
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.letter {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+</style>

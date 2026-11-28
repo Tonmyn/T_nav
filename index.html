@@ -2,9 +2,21 @@
 <html lang="">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="public/favicon.ico">
+    <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mao Nav</title>
+    <title>T-Nav</title>
+    <script>
+      // 首屏前应用主题，避免切换时闪一下
+      (function () {
+        var d = document.documentElement
+        var skin = localStorage.getItem('tnav.skin') || 'glass'
+        var mode = localStorage.getItem('tnav.mode') || 'auto'
+        var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        d.dataset.skin = skin
+        d.dataset.mode = dark ? 'dark' : 'light'
+        d.style.colorScheme = dark ? 'dark' : 'light'
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>

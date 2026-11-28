@@ -11,10 +11,12 @@ export function clearAuthToken() {
   localStorage.removeItem('admin_token')
 }
 
+import { normalizeNavJson } from '../mock/navigation_data.js'
+
 // Repo config from frontend env vars (not sensitive)
-const STATIC_USER_DATA_PATH = 'src/mock/user_data.js'
-const USER_DATA_DIRECTORY = 'src/mock/user_data'
-const DEFAULT_DATA_PATH = 'src/mock/mock_data.js'
+// 唯一数据源：仓库根目录下的 data/nav.json（纯 JSON，可手改）
+const DATA_PATH = 'data/nav.json'
+const DATA_FILE_DESC = '图标/标题/注释/链接地址都在这里改；字段说明见 data/README.md。'
 
 function normalizePathSegment(value) {
   return value.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '-')
@@ -28,16 +30,6 @@ function getRepoConfig() {
   }
 }
 
-function getUserDataPath() {
-  const { owner, repo } = getRepoConfig()
-  const normalizedOwner = normalizePathSegment(owner)
-  const normalizedRepo = normalizePathSegment(repo)
-
-  if (!normalizedOwner || !normalizedRepo) {
-    throw new Error('VITE_GITHUB_OWNER 或 VITE_GITHUB_REPO 未配置，无法定位个人导航文件')
-  }
-  return `${USER_DATA_DIRECTORY}/${normalizedOwner}__${normalizedRepo}.js`
-}
 
 // Call the server-side proxy (works on both CF Pages and Vercel)
 async function callProxy(action, params = {}) {
@@ -95,50 +87,68 @@ export function useGitHubAPI() {
   }
 
   const parseDataFile = (file) => {
-    const exportMatch = file.content.match(/export const mockData = ({[\s\S]*})/)
-
+    const text = (file.content || '').trim()
+    // 新格式：纯 JSON
+    try {
+      return normalizeNavJson(JSON.parse(text))
+    } catch {}
+    // 旧格式兼容：export const mockData = {...}
+    const exportMatch = text.match(/export const mockData = ({[\s\S]*})/)
     if (!exportMatch) {
       throw new Error(`无法解析 ${file.path || '导航数据文件'} 的格式`)
     }
-
-    return JSON.parse(exportMatch[1])
+    return normalizeNavJson(JSON.parse(exportMatch[1]))
   }
 
-  // 优先读取仓库专属数据；再回退到静态版用户文件和旧 Fork 的原数据文件。
-  const loadCategoriesFromGitHub = async () => {
-    const userDataPath = getUserDataPath()
-    const scopedUserFile = await getFileContent(userDataPath, false, true)
-    const staticUserFile = scopedUserFile.exists === false
-      ? await getFileContent(STATIC_USER_DATA_PATH, false, true)
-      : { exists: false }
-    const file = scopedUserFile.exists !== false
-      ? scopedUserFile
-      : staticUserFile.exists !== false
-        ? staticUserFile
-        : await getFileContent(DEFAULT_DATA_PATH)
-    const data = parseDataFile(file)
-    const dataSource = file === scopedUserFile ? 'scoped-user' : file === staticUserFile ? 'static-user' : 'default'
+  // 内部结构 -> 人类可手改的 nav.json（去掉派生 id/order，description 还原成 note）
+  const toNavJson = (data) => {
+    const prev = data._raw || {}
+    const out = {
+      _说明: prev._说明 || DATA_FILE_DESC,
+      version: prev.version || 1,
+      title: data.title || prev.title || '',
+    }
+    const description = data.description ?? prev.description
+    if (description) out.description = description
+    const footer = data.icp ?? prev.footer
+    if (footer) out.footer = footer
+    out.theme = data.theme || prev.theme || { skin: 'glass', mode: 'auto', background: 'bing' }
+    const engines = data.engines || prev.engines
+    if (engines?.length) out.engines = engines
+    out.categories = (data.categories || []).map((cat) => ({
+      name: cat.name || '',
+      icon: cat.icon || '',
+      sites: (cat.sites || []).map((site) => {
+        const item = { name: site.name || '', url: site.url || '' }
+        if (site.icon) item.icon = site.icon
+        item.note = site.description || ''
+        return item
+      }),
+    }))
+    return out
+  }
 
+  // 读取 data/nav.json；文件不存在时返回 null，由调用方回退到构建时数据
+  const loadCategoriesFromGitHub = async () => {
+    const file = await getFileContent(DATA_PATH, false, true)
+    if (file.exists === false) return null
+    const data = parseDataFile(file)
     return {
       ...data,
-      _fileSha: dataSource === 'default' ? null : file.sha,
-      _dataSource: dataSource,
+      _fileSha: file.sha,
+      _dataSource: 'nav-json',
     }
   }
 
-  // 始终保存到 Fork 专属文件。文件不存在时 GitHub Contents API 会创建它。
+  // 保存：写回 data/nav.json（两空格缩进，保持手改友好）
   const saveCategoriesToGitHub = async (data) => {
-    const userDataPath = getUserDataPath()
-    const currentFile = await getFileContent(userDataPath, false, true)
-    const dataToSave = { ...data }
-    delete dataToSave._fileSha
-    delete dataToSave._dataSource
-    const formattedData = JSON.stringify(dataToSave, null, 2)
-    const newContent = `export const mockData = ${formattedData}\n`
+    const currentFile = await getFileContent(DATA_PATH, false, true)
+    const navJson = toNavJson(data)
+    const newContent = `${JSON.stringify(navJson, null, 2)}\n`
     const message = `chore: 更新导航数据 - ${new Date().toLocaleString('zh-CN')}`
 
     return await updateFileContent(
-      userDataPath,
+      DATA_PATH,
       newContent,
       message,
       currentFile.exists === false ? undefined : currentFile.sha,

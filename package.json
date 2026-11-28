@@ -1,7 +1,7 @@
 {
-  "name": "mao_nav",
+  "name": "t-nav",
   "version": "2.0.0",
-  "description": "🐱 一个简洁美观的个人导航网站，支持分类管理和自定义收藏夹",
+  "description": "Tonmyn 的导航页（mao_nav 底座 + 换肤 + Bing 背景）",
   "private": false,
   "type": "module",
   "author": "Your Name <your.email@example.com>",
@@ -28,7 +28,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint . --fix"
+    "lint": "eslint . --fix",
+    "check:data": "node tools/check-nav-data.mjs data/nav.json",
+    "prebuild": "npm run check:data"
   },
   "dependencies": {
     "pinia": "^3.0.3",
