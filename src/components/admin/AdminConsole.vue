@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useGitHubAPI } from '@/apis/useGitHubAPI'
 
-const { loadCategoriesFromGitHub, saveCategoriesToGitHub } = useGitHubAPI()
+const { loadCategoriesFromGitHub, saveCategoriesToGitHub, uploadBinaryFile } = useGitHubAPI()
 
 const TABS = [
   { id: 'categories', name: '分类管理' },
@@ -22,8 +22,33 @@ const activeCatId = ref('')
 
 const dialog = ref(null)
 const form = ref({})
+const uploading = ref(false)
 
 const tint = (hex) => (hex ? { color: hex } : {})
+
+const isAsset = (v) => /^(https?:\/\/|sitelogo\/|\/)/i.test(String(v || '').trim())
+
+const faviconFor = (url) => {
+  try {
+    const host = new URL(url).hostname
+    return host ? `https://favicon.im/${host}?larger=true` : ''
+  } catch {
+    return ''
+  }
+}
+
+const iconPreviewSrc = computed(() => {
+  const v = String(form.value.icon || '').trim()
+  if (isAsset(v)) return v
+  if (!v && dialog.value?.type === 'link') return faviconFor(form.value.url)
+  return ''
+})
+
+const iconPreviewText = computed(() => {
+  const v = String(form.value.icon || '').trim()
+  if (iconPreviewSrc.value) return ''
+  return v ? v.slice(0, 2) : '无'
+})
 
 const categories = computed(() => data.value?.categories || [])
 const currentCategory = computed(() => categories.value.find((c) => c.id === activeCatId.value) || categories.value[0])
@@ -110,8 +135,9 @@ function closeDialog() {
 function submitDialog() {
   const { type, mode, target } = dialog.value
   const f = form.value
-  if (!f.name?.trim() || !f.url?.trim()) {
-    flash('名称和链接都不能为空')
+  const needUrl = dialog.value.type !== 'category'
+  if (!f.name?.trim() || (needUrl && !f.url?.trim())) {
+    flash(needUrl ? '名称和链接都不能为空' : '名称不能为空')
     return
   }
   if (type === 'engine' && !String(f.url).includes('%s')) {
@@ -139,6 +165,26 @@ function removeItem(list, index) {
   if (!confirm('确定删除这一项吗？保存后生效')) return
   list.splice(index, 1)
   flash('已删除（记得点保存）')
+}
+
+async function onIconFile(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
+  const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg'].includes(ext) ? ext : 'png'
+  const path = `public/sitelogo/${Date.now()}.${safeExt}`
+  uploading.value = true
+  try {
+    const buffer = await file.arrayBuffer()
+    await uploadBinaryFile(path, buffer, `chore: 上传图标 ${file.name}`)
+    form.value.icon = path.replace(/^public\//, '')
+    flash('图标已上传（记得点保存）')
+  } catch (e) {
+    flash(`上传失败：${e.message}`)
+  } finally {
+    uploading.value = false
+  }
 }
 
 function addCategory() {
@@ -383,7 +429,7 @@ onMounted(load)
         </h3>
 
         <label>名称 *<input v-model="form.name" /></label>
-        <label>
+        <label v-if="dialog.type !== 'category'">
           {{ dialog.type === 'engine' ? '搜索地址 *（用 %s 代表搜索词）' : '链接 *' }}
           <input v-model="form.url" />
         </label>
@@ -391,12 +437,14 @@ onMounted(load)
           名称颜色
           <span class="color-row">
             <span class="swatch" :style="{ background: form.color || 'transparent' }" />
-            <input
-              type="color"
-              class="picker"
-              :value="form.color || '#333333'"
-              @input="form.color = $event.target.value"
-            />
+            <label class="picker-btn">
+              取色
+              <input
+                type="color"
+                :value="form.color || '#333333'"
+                @input="form.color = $event.target.value"
+              />
+            </label>
             <input v-model="form.color" class="hex" placeholder="#333333，留空用默认" />
             <button v-if="form.color" class="btn sm" @click="form.color = ''">清除</button>
           </span>
@@ -406,10 +454,14 @@ onMounted(load)
           图标
           <span class="icon-row">
             <span class="icon-preview">
-              <img v-if="form.icon" :src="form.icon" alt="" @error="$event.target.style.visibility = 'hidden'" />
-              <i v-else>无</i>
+              <img v-if="iconPreviewSrc" :src="iconPreviewSrc" alt="" />
+              <i v-else>{{ iconPreviewText }}</i>
             </span>
             <input v-model="form.icon" placeholder="https://... 或 sitelogo/xxx.png，留空用 favicon" />
+            <label class="upload-btn" :class="{ disabled: uploading }">
+              {{ uploading ? '上传中' : '上传' }}
+              <input type="file" accept="image/*" :disabled="uploading" @change="onIconFile" />
+            </label>
           </span>
         </label>
         <label class="switch">
@@ -643,13 +695,22 @@ textarea {
     linear-gradient(-45deg, #f3f4f6 25%, transparent 25%);
   flex: 0 0 auto;
 }
-.color-row .picker {
-  width: 40px;
-  height: 32px;
-  padding: 2px;
+.color-row .picker-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 12px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   background: #fff;
+  font-size: 12px;
+  color: #4b5563;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.color-row .picker-btn input[type='color'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
   cursor: pointer;
 }
 .color-row .hex {
@@ -678,6 +739,28 @@ textarea {
 }
 .icon-row input {
   flex: 1;
+}
+.upload-btn {
+  position: relative;
+  overflow: hidden;
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12px;
+  color: #4b5563;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.upload-btn input[type='file'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload-btn.disabled {
+  opacity: 0.6;
+  pointer-events: none;
 }
 .switch,
 .switch-row {
