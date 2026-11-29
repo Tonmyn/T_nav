@@ -106,9 +106,7 @@ const actions = {
 
   async updateFile({ path, content, message, sha }, token, { owner, repo, branch }) {
     const url = `${GITHUB_API_BASE}/repos/${owner}/${repo}/contents/${encodePath(path)}`
-    const base64Content = btoa(
-      encodeURIComponent(content).replace(/%([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(`0x${hex}`)),
-    )
+    const base64Content = utf8ToBase64(content)
     const requestBody = { message, content: base64Content, branch }
     if (sha) requestBody.sha = sha
 
