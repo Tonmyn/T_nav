@@ -22,7 +22,8 @@ const activeCatId = ref('')
 
 const dialog = ref(null)
 const form = ref({})
-const pendingIcon = ref(null) // { path, buffer, preview }
+const pendingIcon = ref(null)
+const metaLoading = ref(false) // { path, buffer, preview }
 
 const tint = (hex) => (hex ? { color: hex } : {})
 
@@ -126,6 +127,8 @@ function toggle(item) {
 }
 
 /* ───────── 编辑弹窗 ───────── */
+const EMOJIS = ['🔥','⭐','💼','📚','🎨','🎮','🛠️','💻','📝','🗂️','📦','☁️','🔒','🎵','🎬','📷','🧠','🌐','🏠','✈️','💰','🛒','🤖','🔬','📊','🧰','🗄️','📱','🎓','🧭','🍀','❤️']
+
 const TEMPLATES = {
   category: () => ({ id: `cat-${Date.now()}`, name: '', emoji: '', icon: '', color: '', enabled: true, sites: [] }),
   link: () => ({ id: `site-${Date.now()}`, name: '', url: '', icon: '', color: '', description: '', enabled: true }),
@@ -165,6 +168,10 @@ function submitDialog() {
     data.value._pendingFiles = data.value._pendingFiles || []
     data.value._pendingFiles.push({ path: pendingIcon.value.path, buffer: pendingIcon.value.buffer })
     pendingIcon.value = null
+  }
+  if (['link', 'engine', 'menu'].includes(type) && !String(f.icon || '').trim()) {
+    flash('图标必填：可点「获取」自动抓取，或手动填地址/上传')
+    return
   }
   if (mode === 'edit' && target) {
     Object.assign(target, f)
@@ -206,6 +213,28 @@ async function onIconFile(event) {
   pendingIcon.value = { path, buffer, preview }
   form.value.icon = path.replace(/^public\//, '')
   flash('已选择图标，保存时才会上传')
+}
+
+async function fetchMeta() {
+  const url = String(form.value.url || '').trim()
+  if (!url) {
+    flash('先填写链接')
+    return
+  }
+  metaLoading.value = true
+  try {
+    const res = await fetch(`/api/meta?url=${encodeURIComponent(url)}`)
+    const result = await res.json()
+    if (!result.success) throw new Error(result.error || '抓取失败')
+    const { title, icon } = result.data
+    if (title && !String(form.value.name || '').trim()) form.value.name = title
+    if (icon) form.value.icon = icon
+    flash(title || icon ? '已抓取，可自行修改' : '没抓到内容，可手填')
+  } catch (e) {
+    flash(`抓取失败：${e.message}`)
+  } finally {
+    metaLoading.value = false
+  }
 }
 
 function addCategory() {
@@ -452,7 +481,18 @@ onMounted(load)
         <label>名称 *<input v-model="form.name" /></label>
         <label v-if="dialog.type !== 'category'">
           {{ dialog.type === 'engine' ? '搜索地址 *（用 %s 代表搜索词）' : '链接 *' }}
-          <input v-model="form.url" />
+          <span class="inline-row">
+            <input v-model="form.url" />
+            <button
+              v-if="dialog.type === 'link'"
+              type="button"
+              class="btn sm"
+              :disabled="metaLoading"
+              @click="fetchMeta"
+            >
+              {{ metaLoading ? '抓取中' : '获取标题和图标' }}
+            </button>
+          </span>
         </label>
         <label>
           名称颜色
@@ -472,6 +512,17 @@ onMounted(load)
         <label v-if="dialog.type === 'category'">
           emoji（可选，显示在分类标题前）
           <input v-model="form.emoji" maxlength="4" placeholder="例如 🔥，留空则用图片图标" />
+          <span class="emoji-list">
+            <button
+              v-for="emoji in EMOJIS"
+              :key="emoji"
+              type="button"
+              class="emoji-btn"
+              @click="form.emoji = emoji"
+            >
+              {{ emoji }}
+            </button>
+          </span>
         </label>
 
         <label>
@@ -707,6 +758,30 @@ textarea {
 }
 .textarea {
   margin-top: 6px;
+}
+.inline-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.inline-row input {
+  flex: 1;
+}
+.emoji-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.emoji-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
 }
 .color-row,
 .icon-row {
