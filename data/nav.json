@@ -5,8 +5,8 @@
   "description": "我总是爱蹲下来看地上时光的痕迹，像一行一行蚂蚁穿越我的记忆。",
   "footer": "Copyright ©2026 Tonmyn",
   "theme": {
-    "skin": "default",
-    "palette": "flat",
+    "skin": "compact",
+    "palette": "compact",
     "mode": "auto",
     "background": "bing"
   },
