@@ -7,6 +7,23 @@ import { loadBingBackground } from '@/composables/useBingBackground'
 import SiteIcon from '@/components/SiteIcon.vue'
 
 const { categories, title, icpNumber, loading, fetchCategories } = useNavigation()
+
+function setMeta(name, value) {
+  if (!value) return
+  let tag = document.querySelector(`meta[name="${name}"]`)
+  if (!tag) {
+    tag = document.createElement('meta')
+    tag.setAttribute('name', name)
+    document.head.appendChild(tag)
+  }
+  tag.setAttribute('content', value)
+}
+
+function applyMeta() {
+  if (mockData.title) document.title = mockData.title
+  setMeta('description', mockData.seoDescription || mockData.description)
+  setMeta('keywords', mockData.seoKeywords)
+}
 const { background, isDark } = useTheme()
 
 /* ───────── 站内链接（可在 data/nav.json 的 menu 里改） ───────── */
@@ -194,6 +211,7 @@ async function loadHitokoto() {
 }
 
 onMounted(() => {
+  applyMeta()
   fetchCategories()
   loadHitokoto()
   applyFavicon()
@@ -306,7 +324,10 @@ onBeforeUnmount(() => {
 
     <footer class="footer">
       <p v-if="bgCredit" class="credit">背景：Bing 每日壁纸 · {{ bgCredit }}</p>
-      <p>{{ icpNumber || ' ' }}</p>
+      <p v-if="icpNumber">{{ icpNumber }}</p>
+      <p v-if="mockData.beian" class="beian">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{ mockData.beian }}</a>
+      </p>
     </footer>
   </div>
 </template>

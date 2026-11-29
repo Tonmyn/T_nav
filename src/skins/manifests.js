@@ -10,6 +10,7 @@ export const SKIN_LIST = Object.entries(manifests)
       ...meta,
       palettes: Array.isArray(meta.palettes) && meta.palettes.length ? meta.palettes : [],
       supportsMode: meta.supportsMode !== false,
+      backgrounds: Array.isArray(meta.backgrounds) ? meta.backgrounds : [],
     }
   })
   .sort((a, b) => (a.id === 'default' ? -1 : b.id === 'default' ? 1 : String(a.name).localeCompare(String(b.name))))

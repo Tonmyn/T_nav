@@ -44,6 +44,9 @@
 | `description` | | 站点副标题（首页大标题下面那行小字） |
 | `footer` | | 页脚文字 |
 | `logo` | | 站点图标（浏览器标签页），例如 `logo.png`，留空用默认 |
+| `beian` | | 备案号，显示在页脚 |
+| `seoDescription` | | 站点描述（SEO），留空则用 `description` |
+| `seoKeywords` | | 站点关键词（SEO），英文逗号分隔 |
 | `target` | | 链接跳转方式：`_self` 本页（默认）/ `_blank` 新窗口 |
 | `hitokoto` | | 是否显示随机一言，默认开启；关掉写 `false` |
 | `theme` | | 皮肤设置，见下 |

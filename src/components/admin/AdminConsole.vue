@@ -90,6 +90,7 @@ const currentSkinMeta = computed(
 )
 const skinPalettes = computed(() => currentSkinMeta.value.palettes || [])
 const skinSupportsMode = computed(() => currentSkinMeta.value.supportsMode !== false)
+const skinBackgrounds = computed(() => currentSkinMeta.value.backgrounds || [])
 
 watch(
   () => data.value?.theme?.skin,
@@ -494,52 +495,33 @@ onMounted(load)
 
       <!-- 系统设置 -->
       <section v-else class="settings">
-        <div class="group"><h3>站点信息</h3>
-        <div class="grid">
-          <label>网站标题<input v-model="data.title" /></label>
-          <label>页脚文字<input v-model="data.icp" /></label>
-          <label>默认搜索引擎
-            <select v-model="data.search">
-              <option value="">（默认）</option>
-              <option v-for="e in engineOptions" :key="e.value" :value="e.value">{{ e.label }}</option>
-            </select>
-          </label>
-          <label>链接跳转方式
-            <select v-model="data.target">
-              <option value="_self">本页跳转（默认）</option>
-              <option value="_blank">新窗口打开</option>
-            </select>
-          </label>
-        </div>
+        <div class="group">
+          <h3>站点设置</h3>
+          <div class="grid">
+            <label>默认搜索引擎
+              <select v-model="data.search">
+                <option value="">（默认）</option>
+                <option v-for="e in engineOptions" :key="e.value" :value="e.value">{{ e.label }}</option>
+              </select>
+            </label>
+            <label>链接跳转方式
+              <select v-model="data.target">
+                <option value="_self">本页跳转（默认）</option>
+                <option value="_blank">新窗口打开</option>
+              </select>
+            </label>
+            <label>背景
+              <select v-model="data.theme.background">
+                <option value="bing">Bing 每日</option>
+                <option value="none">纯色</option>
+                <option v-for="bg in skinBackgrounds" :key="bg.id" :value="bg.id">{{ bg.name }}</option>
+              </select>
+            </label>
+            <label>站点描述（SEO）<input v-model="data.seoDescription" placeholder="给搜索引擎看的站点简介" /></label>
+            <label>站点关键词（SEO）<input v-model="data.seoKeywords" placeholder="用英文逗号分隔" /></label>
+            <label>备案号<input v-model="data.beian" placeholder="例如 京ICP备00000000号" /></label>
+          </div>
 
-        </div>
-        <div class="group"><h3>外观</h3>
-        <div class="grid">
-          <label>皮肤（src/skins 下的文件夹）
-            <select v-model="data.theme.skin">
-              <option v-for="s in SKIN_LIST" :key="s.id" :value="s.id">{{ s.name }}</option>
-            </select>
-          </label>
-          <label>
-            配色{{ skinPalettes.length > 1 ? '' : '（该皮肤仅一种）' }}
-            <select v-model="data.theme.palette" :disabled="skinPalettes.length <= 1">
-              <option v-for="p in skinPalettes" :key="p.id" :value="p.id">{{ p.name }}</option>
-            </select>
-          </label>
-          <label>
-            明暗{{ skinSupportsMode ? '' : '（该皮肤不支持）' }}
-            <select v-model="data.theme.mode" :disabled="!skinSupportsMode">
-              <option value="auto">跟随系统</option>
-              <option value="light">浅色</option>
-              <option value="dark">深色</option>
-            </select>
-          </label>
-          <label>背景
-            <select v-model="data.theme.background">
-              <option value="bing">Bing 每日</option>
-              <option value="none">纯色</option>
-            </select>
-          </label>
           <label class="switch-row">
             <input
               type="checkbox"
@@ -548,28 +530,57 @@ onMounted(load)
             />
             显示随机一言（副标题取自 public/quotes.txt）
           </label>
-        </div>
 
-        <label>
-          站点 logo（浏览器标签页图标）
-          <span class="icon-row">
-            <span class="icon-preview">
-              <img :src="logoPreview || data.logo || '/logo.png'" alt="" referrerpolicy="no-referrer" />
+          <label>
+            站点 logo（浏览器标签页图标）
+            <span class="icon-row">
+              <span class="icon-preview">
+                <img :src="logoPreview || data.logo || '/logo.png'" alt="" referrerpolicy="no-referrer" />
+              </span>
+              <input v-model="data.logo" placeholder="logo.png 或 https://..." />
+              <label class="upload-btn">
+                选择文件
+                <input type="file" accept="image/*" @change="onLogoFile" />
+              </label>
             </span>
-            <input v-model="data.logo" placeholder="logo.png 或 https://..." />
-            <label class="upload-btn">
-              选择文件
-              <input type="file" accept="image/*" @change="onLogoFile" />
-            </label>
-          </span>
-        </label>
-
+          </label>
         </div>
-        <div class="group"><h3>内容</h3>
-        <label class="textarea">
-          关于页内容（纯文本，一行一段）
-          <textarea v-model="data.about" rows="8" placeholder="写一段关于本站的介绍，会显示在 /about 页面" />
-        </label>
+
+        <div class="group">
+          <h3>外观</h3>
+          <div class="grid">
+            <label>皮肤（src/skins 下的文件夹）
+              <select v-model="data.theme.skin">
+                <option v-for="s in SKIN_LIST" :key="s.id" :value="s.id">{{ s.name }}</option>
+              </select>
+            </label>
+            <label>
+              配色{{ skinPalettes.length > 1 ? '' : '（该皮肤仅一种）' }}
+              <select v-model="data.theme.palette" :disabled="skinPalettes.length <= 1">
+                <option v-for="p in skinPalettes" :key="p.id" :value="p.id">{{ p.name }}</option>
+              </select>
+            </label>
+            <label>
+              明暗{{ skinSupportsMode ? '' : '（该皮肤不支持）' }}
+              <select v-model="data.theme.mode" :disabled="!skinSupportsMode">
+                <option value="auto">跟随系统</option>
+                <option value="light">浅色</option>
+                <option value="dark">深色</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>内容</h3>
+          <div class="grid">
+            <label>网站标题<input v-model="data.title" /></label>
+            <label>页脚文字<input v-model="data.icp" /></label>
+          </div>
+          <label class="textarea">
+            关于页内容（纯文本，一行一段）
+            <textarea v-model="data.about" rows="8" placeholder="写一段关于本站的介绍，会显示在 /about 页面" />
+          </label>
         </div>
       </section>
     </template>

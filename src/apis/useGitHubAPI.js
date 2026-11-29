@@ -115,6 +115,9 @@ export function useGitHubAPI() {
     out.theme = data.theme || prev.theme || { skin: 'default', palette: 'flat', mode: 'auto', background: 'bing' }
     if (data.search) out.search = data.search
     if (data.logo) out.logo = data.logo
+    if (data.beian) out.beian = data.beian
+    if (data.seoDescription) out.seoDescription = data.seoDescription
+    if (data.seoKeywords) out.seoKeywords = data.seoKeywords
     if (data.hitokoto === false) out.hitokoto = false
     if (data.target === '_blank') out.target = '_blank'
     if (data.heroTitle || prev.heroTitle) out.heroTitle = data.heroTitle ?? prev.heroTitle
