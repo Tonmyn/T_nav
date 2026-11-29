@@ -72,9 +72,29 @@ const seenCat = new Set();
 });
 
 const t = data.theme || {};
-const SKINS = ['glass', 'flat', 'ink', 'paper'];
+// 皮肤来自 src/skins/<id>/skin.json，配色由皮肤自己声明
+import { readdirSync } from 'node:fs';
+const skinsDir = new URL('../src/skins/', import.meta.url);
+const SKINS = existsSync(skinsDir)
+  ? readdirSync(skinsDir).filter((name) => existsSync(new URL(`${name}/skin.json`, skinsDir)))
+  : [];
+
+function skinPalettes(id) {
+  try {
+    const meta = JSON.parse(readFileSync(new URL(`${id}/skin.json`, skinsDir), 'utf8'));
+    return (meta.palettes || []).map((p) => p.id);
+  } catch {
+    return [];
+  }
+}
 const MODES = ['auto', 'light', 'dark'];
-if (t.skin && !SKINS.includes(t.skin)) warns.push(`theme.skin 不在 ${SKINS.join('/')} 里：${t.skin}`);
+if (t.skin && !SKINS.includes(t.skin)) warns.push(`theme.skin 不是 src/skins 下的皮肤：${t.skin}（可用：${SKINS.join('/')}）`);
+if (t.palette) {
+  const list = skinPalettes(t.skin);
+  if (list.length && !list.includes(t.palette)) {
+    warns.push(`theme.palette 不在皮肤 ${t.skin} 的配色里：${t.palette}（可用：${list.join('/')}）`);
+  }
+}
 if (t.mode && !MODES.includes(t.mode)) warns.push(`theme.mode 不在 ${MODES.join('/')} 里：${t.mode}`);
 
 const total = (data.categories || []).reduce((n, c) => n + (c.sites?.length || 0), 0);

@@ -517,33 +517,17 @@ onMounted(load)
                 <option v-for="bg in skinBackgrounds" :key="bg.id" :value="bg.id">{{ bg.name }}</option>
               </select>
             </label>
-            <label>站点描述（SEO）<input v-model="data.seoDescription" placeholder="给搜索引擎看的站点简介" /></label>
-            <label>站点关键词（SEO）<input v-model="data.seoKeywords" placeholder="用英文逗号分隔" /></label>
-            <label>备案号<input v-model="data.beian" placeholder="例如 京ICP备00000000号" /></label>
+            <label class="switch-row">
+              <span>显示随机一言</span>
+              <input
+                type="checkbox"
+                :checked="data.hitokoto !== false"
+                @change="data.hitokoto = $event.target.checked"
+              />
+            </label>
           </div>
 
-          <label class="switch-row">
-            <input
-              type="checkbox"
-              :checked="data.hitokoto !== false"
-              @change="data.hitokoto = $event.target.checked"
-            />
-            显示随机一言（副标题取自 public/quotes.txt）
-          </label>
 
-          <label>
-            站点 logo（浏览器标签页图标）
-            <span class="icon-row">
-              <span class="icon-preview">
-                <img :src="logoPreview || data.logo || '/logo.png'" alt="" referrerpolicy="no-referrer" />
-              </span>
-              <input v-model="data.logo" placeholder="logo.png 或 https://..." />
-              <label class="upload-btn">
-                选择文件
-                <input type="file" accept="image/*" @change="onLogoFile" />
-              </label>
-            </span>
-          </label>
         </div>
 
         <div class="group">
@@ -573,14 +557,48 @@ onMounted(load)
 
         <div class="group">
           <h3>内容</h3>
-          <div class="grid">
-            <label>网站标题<input v-model="data.title" /></label>
-            <label>页脚文字<input v-model="data.icp" /></label>
+
+          <div class="subgroup first">
+            <label>
+              站点 logo（浏览器标签页图标）
+              <span class="icon-row">
+                <span class="icon-preview">
+                  <img :src="logoPreview || data.logo || '/logo.png'" alt="" referrerpolicy="no-referrer" />
+                </span>
+                <input v-model="data.logo" placeholder="logo.png 或 https://..." />
+                <label class="upload-btn">
+                  选择文件
+                  <input type="file" accept="image/*" @change="onLogoFile" />
+                </label>
+              </span>
+            </label>
+
+            <div class="grid">
+              <label>网站标题<input v-model="data.title" /></label>
+              <label>备案号<input v-model="data.beian" placeholder="例如 京ICP备00000000号" /></label>
+            </div>
+
+            <label>版权信息<input v-model="data.icp" placeholder="显示在页脚的版权文字" /></label>
           </div>
-          <label class="textarea">
-            关于页内容（纯文本，一行一段）
-            <textarea v-model="data.about" rows="8" placeholder="写一段关于本站的介绍，会显示在 /about 页面" />
-          </label>
+
+          <div class="subgroup">
+            <label class="textarea">
+              站点描述（SEO）
+              <textarea v-model="data.seoDescription" rows="3" placeholder="给搜索引擎看的站点简介，建议 80–120 字" />
+            </label>
+
+            <label class="textarea">
+              站点关键词（SEO）
+              <textarea v-model="data.seoKeywords" rows="2" placeholder="用英文逗号分隔，例如：导航,网址,收藏" />
+            </label>
+          </div>
+
+          <div class="subgroup">
+            <label class="textarea">
+              关于页内容（纯文本，一行一段）
+              <textarea v-model="data.about" rows="8" placeholder="写一段关于本站的介绍，会显示在 /about 页面" />
+            </label>
+          </div>
         </div>
       </section>
     </template>
@@ -872,6 +890,19 @@ onMounted(load)
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 14px;
 }
+.settings .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .settings .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .settings .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 label {
   display: flex;
   flex-direction: column;
@@ -890,6 +921,9 @@ textarea {
   font-family: inherit;
   color: #111827;
   background: #fff;
+  resize: vertical;
+  max-width: 100%;
+  min-height: 60px;
 }
 .textarea {
   margin-top: 6px;
@@ -1070,9 +1104,27 @@ textarea {
   gap: 8px;
 }
 .switch-row {
-  grid-column: 1 / -1;
-  align-self: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   min-height: 38px;
+  margin-bottom: 12px;
+}
+.switch-row input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+.subgroup {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px dashed #e5e7eb;
+}
+.subgroup.first {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
 }
 .state {
   padding: 60px 0;
