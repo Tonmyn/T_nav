@@ -1,3 +1,10 @@
+/* LyLme 同款数字字体（时间显示用） */
+@font-face {
+  font-family: 'Micro';
+  src: url('../assets/fonts/MicroExtendFLF.ttf') format('truetype');
+  font-display: swap;
+}
+
 /* 基础令牌：所有皮肤共享的默认值（浅色） */
 :root {
   --accent: #3b6ef6;

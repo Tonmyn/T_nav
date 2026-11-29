@@ -403,15 +403,15 @@ onBeforeUnmount(() => {
   line-height: 1.25;
 }
 .clock .date {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.04em;
   opacity: 0.92;
 }
 .clock .time {
-  font-size: 28px;
+  font-family: 'Micro', ui-monospace, monospace;
+  font-size: 30px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  text-shadow: 1px 1px 2px #000;
 }
 
 .hero {
@@ -511,7 +511,7 @@ onBeforeUnmount(() => {
 }
 
 .cards {
-  width: min(1180px, 94vw);
+  width: min(1062px, 94vw);
   margin: 34px auto 34px;
   display: flex;
   flex-direction: column;
