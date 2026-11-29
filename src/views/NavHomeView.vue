@@ -22,11 +22,55 @@ const menu = computed(() => {
 
 /* 分类 / 链接：过滤禁用项，空分类不渲染 */
 const visibleCategories = computed(() =>
-  (categories.value || [])
+  [...(categories.value || []), ...lockedCategories.value]
     .filter((cat) => cat.enabled !== false)
     .map((cat) => ({ ...cat, sites: (cat.sites || []).filter((site) => site.enabled !== false) }))
     .filter((cat) => cat.sites.length > 0),
 )
+
+function normalizeLocked(list) {
+  return (list || [])
+    .filter((cat) => cat && cat.name)
+    .map((cat, ci) => ({
+      id: `locked-${ci}`,
+      name: cat.name,
+      emoji: cat.emoji || '',
+      icon: cat.icon || '',
+      color: cat.color || '',
+      enabled: cat.enabled !== false,
+      sites: (cat.sites || []).map((site, si) => ({
+        id: `locked-${ci}-${si}`,
+        name: site.name || '',
+        url: site.url || '',
+        icon: site.icon || '',
+        color: site.color || '',
+        description: site.note || '',
+        enabled: site.enabled !== false,
+      })),
+    }))
+}
+
+async function loadLocked() {
+  const token = localStorage.getItem('tnav.unlock')
+  const exp = Number(localStorage.getItem('tnav.unlockExp') || 0)
+  if (!token || exp < Date.now()) {
+    localStorage.removeItem('tnav.unlock')
+    localStorage.removeItem('tnav.unlockExp')
+    return
+  }
+  try {
+    const res = await fetch(`/api/locked?token=${encodeURIComponent(token)}`, { cache: 'no-store' })
+    if (res.status === 401) {
+      localStorage.removeItem('tnav.unlock')
+      localStorage.removeItem('tnav.unlockExp')
+      return
+    }
+    const result = await res.json()
+    if (result.success) lockedCategories.value = normalizeLocked(result.data.categories)
+  } catch {
+    /* 解锁失败就按未解锁处理 */
+  }
+}
 
 /* ───────── 搜索引擎 ───────── */
 const FALLBACK_ENGINES = [
@@ -80,6 +124,7 @@ function engineIcon(engine) {
 /* ───────── 搜索 ───────── */
 const query = ref('')
 const hitokoto = ref('')
+const lockedCategories = ref([])
 
 function submitSearch() {
   const q = query.value.trim()
@@ -185,6 +230,7 @@ async function loadHitokoto() {
 onMounted(() => {
   fetchCategories()
   loadHitokoto()
+  loadLocked()
   refreshBackground()
   initLock()
   timer = setInterval(() => (now.value = new Date()), 1000)
@@ -254,7 +300,7 @@ onBeforeUnmount(() => {
           :class="{ active: engine.id === activeEngineId }"
           @click="activeEngineId = engine.id"
         >
-          <img v-if="engineIcon(engine)" :src="engineIcon(engine)" alt="" loading="lazy" @error="$event.target.style.display = 'none'" />
+          <img v-if="engineIcon(engine)" :src="engineIcon(engine)" alt="" loading="lazy" referrerpolicy="no-referrer" @error="$event.target.style.display = 'none'" />
           <span :style="engine.color ? { color: engine.color } : {}">{{ engine.name }}</span>
         </button>
       </div>

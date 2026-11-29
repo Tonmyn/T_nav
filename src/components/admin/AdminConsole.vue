@@ -2,7 +2,13 @@
 import { computed, onMounted, ref } from 'vue'
 import { useGitHubAPI } from '@/apis/useGitHubAPI'
 
-const { loadCategoriesFromGitHub, saveCategoriesToGitHub, uploadBinaryFile } = useGitHubAPI()
+const {
+  loadCategoriesFromGitHub,
+  saveCategoriesToGitHub,
+  uploadBinaryFile,
+  getFileContent,
+  updateFileContent,
+} = useGitHubAPI()
 
 const TABS = [
   { id: 'categories', name: '分类管理' },
@@ -23,7 +29,10 @@ const activeCatId = ref('')
 const dialog = ref(null)
 const form = ref({})
 const pendingIcon = ref(null)
-const metaLoading = ref(false) // { path, buffer, preview }
+const lockedMeta = ref({ passwordHash: '', categories: [] })
+const newPassword = ref('')
+const metaLoading = ref(false)
+const iconBroken = ref(false) // { path, buffer, preview }
 
 const tint = (hex) => (hex ? { color: hex } : {})
 
@@ -40,6 +49,7 @@ const faviconFor = (url) => {
 
 const iconPreviewSrc = computed(() => {
   if (dialog.value?.type === 'category' && String(form.value.emoji || '').trim()) return ''
+  if (iconBroken.value) return ''
   const v = String(form.value.icon || '').trim()
   if (pendingIcon.value?.path === v) return pendingIcon.value.preview
   if (isAsset(v)) return v
@@ -57,10 +67,15 @@ const iconPreviewText = computed(() => {
   if (dialog.value?.type === 'category' && String(form.value.emoji || '').trim()) {
     return String(form.value.emoji).trim()
   }
+  if (iconBroken.value) return '🔗'
   const v = String(form.value.icon || '').trim()
   if (iconPreviewSrc.value) return ''
-  return v ? v.slice(0, 2) : '无'
+  return v && !isAsset(v) ? v.slice(0, 2) : v ? '🔗' : '无'
 })
+
+function onIconPreviewError() {
+  iconBroken.value = true
+}
 
 const categories = computed(() => data.value?.categories || [])
 const currentCategory = computed(() => categories.value.find((c) => c.id === activeCatId.value) || categories.value[0])
@@ -87,7 +102,33 @@ async function load() {
       menu: d.menu || [],
       theme: d.theme || { skin: 'flat', mode: 'auto', background: 'bing' },
     }
-    if (!activeCatId.value && d.categories?.length) activeCatId.value = d.categories[0].id
+    let lockedCats = []
+    try {
+      const file = await getFileContent('data/locked.json', false, true)
+      if (file?.exists !== false && file?.content) {
+        const parsed = JSON.parse(file.content)
+        lockedMeta.value = {
+          passwordHash: parsed.passwordHash || '',
+          categories: parsed.categories || [],
+        }
+        lockedCats = (parsed.categories || []).map((cat, i) => ({
+          ...cat,
+          id: `locked-${i}`,
+          encrypted: true,
+          enabled: cat.enabled !== false,
+          sites: (cat.sites || []).map((site, j) => ({
+            ...site,
+            id: `locked-${i}-${j}`,
+            description: site.note || site.description || '',
+            enabled: site.enabled !== false,
+          })),
+        }))
+      }
+    } catch {
+      /* 没有加密分组时忽略 */
+    }
+    data.value.categories = [...(d.categories || []), ...lockedCats]
+    if (!activeCatId.value && data.value.categories.length) activeCatId.value = data.value.categories[0].id
   } catch (e) {
     error.value = e.message || '加载失败'
   } finally {
@@ -103,7 +144,50 @@ async function save() {
       await uploadBinaryFile(file.path, file.buffer, `chore: 上传图标 ${file.path.split('/').pop()}`)
     }
     if (files.length) data.value._pendingFiles = []
-    await saveCategoriesToGitHub(data.value)
+
+    const allCats = data.value.categories || []
+    const publicCats = allCats.filter((cat) => !cat.encrypted)
+    const encryptedCats = allCats.filter((cat) => cat.encrypted)
+
+    const cleanLocked = encryptedCats.map((cat) => ({
+      name: cat.name || '',
+      ...(cat.emoji ? { emoji: cat.emoji } : {}),
+      ...(cat.icon ? { icon: cat.icon } : {}),
+      ...(cat.color ? { color: cat.color } : {}),
+      ...(cat.enabled === false ? { enabled: false } : {}),
+      sites: (cat.sites || []).map((site) => ({
+        name: site.name || '',
+        url: site.url || '',
+        ...(site.icon ? { icon: site.icon } : {}),
+        ...(site.color ? { color: site.color } : {}),
+        ...(site.enabled === false ? { enabled: false } : {}),
+        ...(site.description ? { note: site.description } : {}),
+      })),
+    }))
+
+    let passwordHash = lockedMeta.value.passwordHash
+    if (newPassword.value.trim()) {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(newPassword.value.trim()))
+      passwordHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('')
+    }
+
+    const currentLocked = await getFileContent('data/locked.json', false, true)
+    const lockedSha = currentLocked?.exists === false ? undefined : currentLocked?.sha
+    const needLockedWrite =
+      encryptedCats.length > 0 || Boolean(newPassword.value.trim()) || currentLocked?.exists === false
+    if (needLockedWrite) {
+      const lockedJson = JSON.stringify({ passwordHash, categories: cleanLocked }, null, 2) + '\n'
+      await updateFileContent(
+        'data/locked.json',
+        lockedJson,
+        `chore: 更新加密分组 - ${new Date().toLocaleString('zh-CN')}`,
+        lockedSha,
+      )
+    }
+    lockedMeta.value = { passwordHash, categories: cleanLocked }
+    newPassword.value = ''
+
+    await saveCategoriesToGitHub({ ...data.value, categories: publicCats })
     flash('已提交到仓库，约 1 分钟后生效')
   } catch (e) {
     error.value = e.message || '保存失败'
@@ -139,11 +223,13 @@ const TEMPLATES = {
 function openNew(type) {
   dialog.value = { type, mode: 'new', target: null }
   form.value = TEMPLATES[type]()
+  iconBroken.value = false
 }
 
 function openEdit(type, item) {
   dialog.value = { type, mode: 'edit', target: item }
   form.value = { ...item }
+  iconBroken.value = false
 }
 
 function closeDialog() {
@@ -228,7 +314,10 @@ async function fetchMeta() {
     if (!result.success) throw new Error(result.error || '抓取失败')
     const { title, icon } = result.data
     if (title && !String(form.value.name || '').trim()) form.value.name = title
-    if (icon) form.value.icon = icon
+    if (icon) {
+      form.value.icon = icon
+      iconBroken.value = false
+    }
     flash(title || icon ? '已抓取，可自行修改' : '没抓到内容，可手填')
   } catch (e) {
     flash(`抓取失败：${e.message}`)
@@ -283,7 +372,7 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>链接数</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>类型</th><th>链接数</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(cat, i) in categories" :key="cat.id">
@@ -292,6 +381,11 @@ onMounted(load)
                 <button :disabled="i === categories.length - 1" @click="move(categories, i, 1)">↓</button>
               </td>
               <td>{{ cat.name }}</td>
+              <td>
+                <span class="badge" :class="cat.encrypted ? 'lock' : 'on'">
+                  {{ cat.encrypted ? '加密' : '公开' }}
+                </span>
+              </td>
               <td>{{ (cat.sites || []).length }}</td>
               <td>
                 <button class="badge" :class="cat.enabled === false ? 'off' : 'on'" @click="toggle(cat)">
@@ -317,7 +411,7 @@ onMounted(load)
             :class="{ active: currentCategory && cat.id === currentCategory.id }"
             @click="activeCatId = cat.id"
           >
-            {{ cat.name }}
+            {{ cat.encrypted ? '🔒 ' : '' }}{{ cat.name }}
           </button>
         </div>
         <div class="head">
@@ -529,7 +623,7 @@ onMounted(load)
           {{ dialog.type === 'category' ? '图标图片（可选，填地址或上传）' : '图标' }}
           <span class="icon-row">
             <span class="icon-preview">
-              <img v-if="iconPreviewSrc" :src="iconPreviewSrc" alt="" />
+              <img v-if="iconPreviewSrc" :src="iconPreviewSrc" alt="" referrerpolicy="no-referrer" @error="onIconPreviewError" />
               <i v-else>{{ iconPreviewText }}</i>
             </span>
             <input v-model="form.icon" placeholder="https://... 或 sitelogo/xxx.png，留空用 favicon" />
@@ -542,9 +636,9 @@ onMounted(load)
             未设置图标，前台显示默认图标 🔗，可点「获取」自动填写。
           </span>
         </label>
-        <label class="switch">
-          <input type="checkbox" :checked="form.enabled !== false" @change="form.enabled = $event.target.checked" />
-          启用
+        <label v-if="dialog.type === 'category'" class="switch">
+          <input type="checkbox" :checked="form.encrypted === true" @change="form.encrypted = $event.target.checked" />
+          加密分组（需查看密码才能在首页显示）
         </label>
 
         <div class="modal-actions">
@@ -763,6 +857,11 @@ textarea {
   gap: 8px;
   align-items: center;
 }
+.inline-row input,
+.inline-row .btn {
+  height: 36px;
+  box-sizing: border-box;
+}
 .inline-row input {
   flex: 1;
 }
@@ -787,6 +886,17 @@ textarea {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.color-row input,
+.icon-row input {
+  height: 36px;
+  box-sizing: border-box;
+}
+.color-row .picker-btn,
+.icon-row .icon-preview,
+.icon-row .upload-btn {
+  height: 36px;
+  box-sizing: border-box;
 }
 .color-row .swatch {
   width: 30px;

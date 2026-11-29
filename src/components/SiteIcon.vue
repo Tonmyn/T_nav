@@ -19,7 +19,7 @@ function onError() {
 
 <template>
   <span class="site-icon" :style="{ width: size + 'px', height: size + 'px' }">
-    <img v-if="showImg" :src="src" :alt="name" loading="lazy" @error="onError" />
+    <img v-if="showImg" :src="src" :alt="name" loading="lazy" referrerpolicy="no-referrer" @error="onError" />
     <i v-else class="letter" :style="{ fontSize: Math.round(size * 0.46) + 'px' }">{{ letter }}</i>
   </span>
 </template>
