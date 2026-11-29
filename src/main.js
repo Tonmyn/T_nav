@@ -1,5 +1,5 @@
 import './assets/main.css'
-import './assets/skins.css'
+import '@/skins'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

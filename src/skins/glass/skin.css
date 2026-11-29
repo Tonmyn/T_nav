@@ -1,0 +1,8 @@
+/* 皮肤：glass */
+:root[data-skin='glass'] {
+  --radius: 18px;
+  --blur: 14px;
+  --card-bg: rgba(255, 255, 255, 0.82);
+  --card-border: rgba(255, 255, 255, 0.6);
+  --shadow: 0 12px 34px rgba(10, 18, 35, 0.18);
+}

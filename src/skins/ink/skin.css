@@ -1,0 +1,18 @@
+/* 皮肤：ink */
+:root[data-skin='ink'] {
+  --radius: 14px;
+  --blur: 10px;
+  --text: #e8eef6;
+  --text-muted: #a4b1c2;
+  --text-soft: #b9c4d2;
+  --card-bg: rgba(22, 28, 38, 0.82);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  --pill-bg: rgba(22, 28, 38, 0.8);
+  --pill-active-bg: #3b6ef6;
+  --pill-active-text: #ffffff;
+  --search-bg: #151b24;
+  --field-text: #e8eef6;
+  --field-placeholder: #78859a;
+  --overlay: linear-gradient(180deg, rgba(4, 7, 12, 0.62), rgba(4, 7, 12, 0.72));
+}

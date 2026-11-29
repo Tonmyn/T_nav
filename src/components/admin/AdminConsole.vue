@@ -325,7 +325,20 @@ onMounted(load)
       <section v-else class="settings">
         <div class="grid">
           <label>网站标题<input v-model="data.title" /></label>
-          <label>副标题（未随机一言时显示）<input v-model="data.description" /></label>
+          <label class="switch-row">
+            <input
+              type="checkbox"
+              :checked="data.hitokoto !== false"
+              @change="data.hitokoto = $event.target.checked"
+            />
+            显示随机一言（副标题取自 public/date.dat）
+          </label>
+          <label>链接跳转方式
+            <select v-model="data.target">
+              <option value="_self">本页跳转（默认）</option>
+              <option value="_blank">新窗口打开</option>
+            </select>
+          </label>
           <label>页脚文字<input v-model="data.icp" /></label>
           <label>默认搜索引擎
             <select v-model="data.search">
@@ -666,10 +679,15 @@ textarea {
 .icon-row input {
   flex: 1;
 }
-.switch {
+.switch,
+.switch-row {
   flex-direction: row;
   align-items: center;
   gap: 8px;
+}
+.switch-row {
+  align-self: end;
+  min-height: 38px;
 }
 .state {
   padding: 60px 0;

@@ -1,4 +1,4 @@
-/* 全局设计令牌：皮肤 = 一组变量，组件内只用 var()，不写死颜色 */
+/* 基础令牌：所有皮肤共享的默认值（浅色） */
 :root {
   --accent: #3b6ef6;
   --accent-weak: rgba(59, 110, 246, 0.12);
@@ -33,60 +33,7 @@
   --icon-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
 }
 
-/* ── 皮肤：玻璃 ── */
-:root[data-skin='glass'] {
-  --radius: 18px;
-  --blur: 14px;
-  --card-bg: rgba(255, 255, 255, 0.82);
-  --card-border: rgba(255, 255, 255, 0.6);
-  --shadow: 0 12px 34px rgba(10, 18, 35, 0.18);
-}
-
-/* ── 皮肤：极简 ── */
-:root[data-skin='flat'] {
-  --radius: 10px;
-  --blur: 0px;
-  --card-bg: #ffffff;
-  --card-border: #e6e9ef;
-  --shadow: none;
-  --pill-bg: #ffffff;
-  --overlay: linear-gradient(180deg, rgba(8, 12, 22, 0.42), rgba(8, 12, 22, 0.28));
-}
-
-/* ── 皮肤：暗夜 ── */
-:root[data-skin='ink'] {
-  --radius: 14px;
-  --blur: 10px;
-  --text: #e8eef6;
-  --text-muted: #a4b1c2;
-  --text-soft: #b9c4d2;
-  --card-bg: rgba(22, 28, 38, 0.82);
-  --card-border: rgba(255, 255, 255, 0.08);
-  --shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-  --pill-bg: rgba(22, 28, 38, 0.8);
-  --pill-active-bg: #3b6ef6;
-  --pill-active-text: #ffffff;
-  --search-bg: #151b24;
-  --field-text: #e8eef6;
-  --field-placeholder: #78859a;
-  --overlay: linear-gradient(180deg, rgba(4, 7, 12, 0.62), rgba(4, 7, 12, 0.72));
-}
-
-/* ── 皮肤：纸墨 ── */
-:root[data-skin='paper'] {
-  --radius: 6px;
-  --blur: 0px;
-  --text: #2f2a24;
-  --text-muted: #7a7064;
-  --card-bg: #f7f2e8;
-  --card-border: #e3dacb;
-  --shadow: 0 6px 20px rgba(90, 74, 52, 0.12);
-  --pill-bg: #f7f2e8;
-  --search-bg: #fffdf8;
-  --field-text: #2f2a24;
-  --overlay: linear-gradient(180deg, rgba(40, 32, 22, 0.45), rgba(40, 32, 22, 0.55));
-}
-
+/* 深色模式：覆盖颜色，保留皮肤形状 */
 /* ── 明暗：深色（覆盖皮肤的颜色，保留形状） ── */
 :root[data-mode='dark'] {
   --text: #e8eef6;

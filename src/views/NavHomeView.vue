@@ -63,6 +63,11 @@ watch(activeEngineId, (v) => {
   }
 })
 
+function faviconFor(url) {
+  const host = hostOf(url)
+  return host ? `https://favicon.im/${host}?larger=true` : ''
+}
+
 function hostOf(url) {
   try {
     return new URL(String(url).replace('%s', '')).hostname
@@ -167,8 +172,9 @@ async function handleUnlock() {
 }
 
 async function loadHitokoto() {
+  if (!mockData.hitokoto) return
   try {
-    const res = await fetch(`/hitokoto.txt?t=${Date.now()}`, { cache: 'no-store' })
+    const res = await fetch(`/date.dat?t=${Date.now()}`, { cache: 'no-store' })
     if (!res.ok) return
     const text = await res.text()
     const lines = text
@@ -277,8 +283,14 @@ onBeforeUnmount(() => {
         </h2>
         <ul class="grid">
           <li v-for="site in group.sites" :key="site.id">
-            <a class="site" :href="site.url" target="_blank" rel="noopener" :title="site.description || site.name">
-              <SiteIcon :src="site.icon" :name="site.name" :size="42" />
+            <a
+              class="site"
+              :href="site.url"
+              :target="mockData.target === '_blank' ? '_blank' : '_self'"
+              :rel="mockData.target === '_blank' ? 'noopener' : undefined"
+              :title="site.description || site.name"
+            >
+              <SiteIcon :src="site.icon || faviconFor(site.url)" :name="site.name" :size="42" />
               <span class="site-name" :style="site.color ? { color: site.color } : {}">{{ site.name }}</span>
             </a>
           </li>

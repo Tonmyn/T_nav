@@ -1,12 +1,7 @@
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { mockData } from '@/mock/navigation_data'
 
-const SKINS = [
-  { id: 'glass', name: '玻璃', desc: '半透明卡片 + 背景毛玻璃' },
-  { id: 'flat', name: '极简', desc: '纯白卡片、细边框、无阴影' },
-  { id: 'ink', name: '暗夜', desc: '深色底，夜里看不刺眼' },
-  { id: 'paper', name: '纸墨', desc: '米色底、低饱和、护眼' },
-]
+import { SKINS } from '@/skins'
 
 const MODES = [
   { id: 'auto', name: '跟随系统' },

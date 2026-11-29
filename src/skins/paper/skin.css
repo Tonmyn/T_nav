@@ -1,0 +1,14 @@
+/* 皮肤：paper */
+:root[data-skin='paper'] {
+  --radius: 6px;
+  --blur: 0px;
+  --text: #2f2a24;
+  --text-muted: #7a7064;
+  --card-bg: #f7f2e8;
+  --card-border: #e3dacb;
+  --shadow: 0 6px 20px rgba(90, 74, 52, 0.12);
+  --pill-bg: #f7f2e8;
+  --search-bg: #fffdf8;
+  --field-text: #2f2a24;
+  --overlay: linear-gradient(180deg, rgba(40, 32, 22, 0.45), rgba(40, 32, 22, 0.55));
+}
