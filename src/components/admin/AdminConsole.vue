@@ -46,6 +46,12 @@ const iconPreviewSrc = computed(() => {
   return ''
 })
 
+const fallbackIconUrl = computed(() => {
+  if (dialog.value?.type !== 'link') return ''
+  if (String(form.value.icon || '').trim()) return ''
+  return faviconFor(form.value.url)
+})
+
 const iconPreviewText = computed(() => {
   if (dialog.value?.type === 'category' && String(form.value.emoji || '').trim()) {
     return String(form.value.emoji).trim()
@@ -481,6 +487,10 @@ onMounted(load)
               <input type="file" accept="image/*" @change="onIconFile" />
             </label>
           </span>
+          <span v-if="fallbackIconUrl" class="icon-hint">
+            未设置图标，前台使用兜底：{{ fallbackIconUrl }}
+            <button type="button" class="btn sm" @click="form.icon = fallbackIconUrl">固定使用</button>
+          </span>
         </label>
         <label class="switch">
           <input type="checkbox" :checked="form.enabled !== false" @change="form.enabled = $event.target.checked" />
@@ -777,6 +787,12 @@ textarea {
   inset: 0;
   opacity: 0;
   cursor: pointer;
+}
+.icon-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #94a3b8;
+  word-break: break-all;
 }
 .upload-btn.disabled {
   opacity: 0.6;
