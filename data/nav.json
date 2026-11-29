@@ -13,6 +13,10 @@
     {
       "name": "关于本站",
       "url": "/about"
+    },
+    {
+      "name": "查看",
+      "url": "/pwd"
     }
   ],
   "title": "Tonmyn 的导航页",

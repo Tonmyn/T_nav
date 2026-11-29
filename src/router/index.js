@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import NavHomeView from '../views/NavHomeView.vue'
 import TestView from '../views/TestView.vue'
 import AboutView from '../views/AboutView.vue'
+import PwdView from '../views/PwdView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,6 +20,12 @@ const router = createRouter({
         title: '管理后台 · T-Nav',
         requiresAuth: true
       }
+    },
+    {
+      path: '/pwd',
+      name: 'pwd',
+      component: PwdView,
+      meta: { title: '查看加密分组 · T-Nav' },
     },
     {
       path: '/about',
