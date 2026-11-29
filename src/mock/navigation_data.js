@@ -7,6 +7,7 @@ import navJson from '../../data/nav.json'
 import { mockData as defaultMockData } from './mock_data.js'
 
 const FAVICON_API = 'https://favicon.im/'
+const isAssetLike = (v) => /^(https?:\/\/|sitelogo\/|\/)/i.test(String(v || '').trim())
 const FALLBACK_SEARCH = ['google', 'baidu', 'bing', 'duckduckgo']
 
 function hostOf(url) {
@@ -28,7 +29,8 @@ export function normalizeNavJson(raw) {
   const categories = (raw.categories || []).map((cat, ci) => ({
     id: cat.id || `cat-${ci + 1}`,
     name: cat.name || '未命名分类',
-    icon: cat.icon || '',
+    emoji: cat.emoji || (cat.icon && !isAssetLike(cat.icon) ? cat.icon : ''),
+    icon: cat.icon && isAssetLike(cat.icon) ? cat.icon : '',
     color: cat.color || '',
     enabled: cat.enabled !== false,
     order: ci,

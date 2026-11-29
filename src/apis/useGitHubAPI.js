@@ -140,6 +140,7 @@ export function useGitHubAPI() {
     if (menu?.length) out.menu = menu.map(cleanMenu)
     out.categories = (data.categories || []).map((cat) => ({
       name: cat.name || '',
+      ...(cat.emoji ? { emoji: cat.emoji } : {}),
       icon: cat.icon || '',
       ...(cat.color ? { color: cat.color } : {}),
       ...(cat.enabled === false ? { enabled: false } : {}),

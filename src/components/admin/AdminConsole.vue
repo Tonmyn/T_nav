@@ -38,6 +38,7 @@ const faviconFor = (url) => {
 }
 
 const iconPreviewSrc = computed(() => {
+  if (dialog.value?.type === 'category' && String(form.value.emoji || '').trim()) return ''
   const v = String(form.value.icon || '').trim()
   if (pendingIcon.value?.path === v) return pendingIcon.value.preview
   if (isAsset(v)) return v
@@ -46,6 +47,9 @@ const iconPreviewSrc = computed(() => {
 })
 
 const iconPreviewText = computed(() => {
+  if (dialog.value?.type === 'category' && String(form.value.emoji || '').trim()) {
+    return String(form.value.emoji).trim()
+  }
   const v = String(form.value.icon || '').trim()
   if (iconPreviewSrc.value) return ''
   return v ? v.slice(0, 2) : '无'
@@ -117,7 +121,7 @@ function toggle(item) {
 
 /* ───────── 编辑弹窗 ───────── */
 const TEMPLATES = {
-  category: () => ({ id: `cat-${Date.now()}`, name: '', icon: '', color: '', enabled: true, sites: [] }),
+  category: () => ({ id: `cat-${Date.now()}`, name: '', emoji: '', icon: '', color: '', enabled: true, sites: [] }),
   link: () => ({ id: `site-${Date.now()}`, name: '', url: '', icon: '', color: '', description: '', enabled: true }),
   engine: () => ({ id: `engine-${Date.now()}`, name: '', url: 'https://www.bing.com/search?q=%s', icon: '', color: '', enabled: true }),
   menu: () => ({ name: '', url: '', icon: '', color: '', enabled: true }),
@@ -447,9 +451,7 @@ onMounted(load)
         <label>
           名称颜色
           <span class="color-row">
-            <span class="swatch" :style="{ background: form.color || 'transparent' }" />
-            <label class="picker-btn">
-              取色
+            <label class="picker-btn" :style="{ background: form.color || '#e5e7eb' }">
               <input
                 type="color"
                 :value="form.color || '#333333'"
@@ -461,8 +463,13 @@ onMounted(load)
           </span>
         </label>
 
+        <label v-if="dialog.type === 'category'">
+          emoji（可选，显示在分类标题前）
+          <input v-model="form.emoji" maxlength="4" placeholder="例如 🔥，留空则用图片图标" />
+        </label>
+
         <label>
-          图标
+          {{ dialog.type === 'category' ? '图标图片（可选，填地址或上传）' : '图标' }}
           <span class="icon-row">
             <span class="icon-preview">
               <img v-if="iconPreviewSrc" :src="iconPreviewSrc" alt="" />
@@ -709,12 +716,10 @@ textarea {
 .color-row .picker-btn {
   position: relative;
   overflow: hidden;
-  padding: 6px 12px;
+  width: 34px;
+  height: 34px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
-  background: #fff;
-  font-size: 12px;
-  color: #4b5563;
   cursor: pointer;
   flex: 0 0 auto;
 }
@@ -754,7 +759,11 @@ textarea {
 .upload-btn {
   position: relative;
   overflow: hidden;
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   background: #fff;

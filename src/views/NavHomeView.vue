@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
     <section class="cards">
       <article v-for="group in visibleCategories" :key="group.id" class="card">
         <h2 class="card-title" :style="group.color ? { color: group.color } : {}">
-          <span v-if="group.icon" class="group-icon">{{ group.icon }}</span>
+          <span v-if="group.emoji || group.icon" class="group-icon">{{ group.emoji || group.icon }}</span>
           {{ group.name }}
         </h2>
         <ul class="grid">
