@@ -431,7 +431,6 @@ onBeforeUnmount(() => {
   margin: 10px 0 0;
   color: #fff;
   font-size: 14px;
-  font-weight: 600;
   text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
 }
 
@@ -453,7 +452,7 @@ onBeforeUnmount(() => {
   background: var(--pill-bg);
   color: var(--text);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -468,7 +467,6 @@ onBeforeUnmount(() => {
   background: var(--pill-active-bg);
   border-color: var(--accent);
   color: var(--pill-active-text);
-  font-weight: 600;
 }
 .engine img {
   width: 14px;
@@ -561,7 +559,7 @@ onBeforeUnmount(() => {
 }
 .site-name {
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 400;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
