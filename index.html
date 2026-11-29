@@ -9,7 +9,7 @@
       // 首屏前应用主题，避免切换时闪一下
       (function () {
         var d = document.documentElement
-        var skin = localStorage.getItem('tnav.skin') || 'glass'
+        var skin = localStorage.getItem('tnav.skin') || 'flat'
         var mode = localStorage.getItem('tnav.mode') || 'auto'
         var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         d.dataset.skin = skin

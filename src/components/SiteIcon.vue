@@ -27,9 +27,12 @@ function onError() {
 .site-icon {
   display: inline-grid;
   place-items: center;
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
-  background: var(--accent-weak);
+  background: var(--icon-bg);
+  border: 1px solid var(--icon-border);
+  box-shadow: var(--icon-shadow);
+  padding: 5px;
   flex: 0 0 auto;
 }
 img {
@@ -37,6 +40,7 @@ img {
   height: 100%;
   object-fit: contain;
   display: block;
+  border-radius: 4px;
 }
 .letter {
   font-style: normal;

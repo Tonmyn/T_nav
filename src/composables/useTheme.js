@@ -34,7 +34,7 @@ function write(key, value) {
 
 const defaults = mockData.theme || {}
 
-export const skin = ref(read(K.skin, defaults.skin || 'glass'))
+export const skin = ref(read(K.skin, defaults.skin || 'flat'))
 export const mode = ref(read(K.mode, defaults.mode || 'auto'))
 export const background = ref(read(K.bg, defaults.background || 'bing'))
 

@@ -66,6 +66,7 @@ function engineIcon(engine) {
 /* ───────── 搜索 ───────── */
 const query = ref('')
 const logoFailed = ref(false)
+const hitokoto = ref('')
 
 function submitSearch() {
   const q = query.value.trim()
@@ -152,8 +153,24 @@ async function handleUnlock() {
   }
 }
 
+async function loadHitokoto() {
+  try {
+    const res = await fetch(`/hitokoto.txt?t=${Date.now()}`, { cache: 'no-store' })
+    if (!res.ok) return
+    const text = await res.text()
+    const lines = text
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+    if (lines.length) hitokoto.value = lines[Math.floor(Math.random() * lines.length)]
+  } catch {
+    /* 取不到就用默认副标题 */
+  }
+}
+
 onMounted(() => {
   fetchCategories()
+  loadHitokoto()
   refreshBackground()
   initLock()
   timer = setInterval(() => (now.value = new Date()), 1000)
@@ -219,7 +236,9 @@ onBeforeUnmount(() => {
 
     <main class="hero">
       <h1 class="hero-title">{{ mockData.heroTitle || title || '导航' }}</h1>
-      <p v-if="!loading && mockData.description" class="hero-sub">{{ mockData.description }}</p>
+      <p v-if="!loading && (hitokoto || mockData.description)" class="hero-sub">
+        {{ hitokoto || mockData.description }}
+      </p>
 
       <div class="engines">
         <button
@@ -254,7 +273,7 @@ onBeforeUnmount(() => {
         <ul class="grid">
           <li v-for="site in group.sites" :key="site.id">
             <a class="site" :href="site.url" target="_blank" rel="noopener" :title="site.description || site.name">
-              <SiteIcon :src="site.icon" :name="site.name" :size="30" />
+              <SiteIcon :src="site.icon" :name="site.name" :size="34" />
               <span class="site-name">{{ site.name }}</span>
             </a>
           </li>
@@ -382,18 +401,19 @@ onBeforeUnmount(() => {
   justify-content: center;
   gap: 10px;
   margin: 26px 0 14px;
-  max-width: min(860px, 94vw);
+  max-width: min(1000px, 96vw);
 }
 .engine {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: 5px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--card-border);
   background: var(--pill-bg);
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(8px);
   box-shadow: 0 2px 10px rgba(10, 18, 35, 0.08);
@@ -410,8 +430,8 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 .engine img {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   object-fit: contain;
 }
 

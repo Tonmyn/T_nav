@@ -1,0 +1,747 @@
+{
+  "_说明": "图标/标题/注释/链接地址都在这里改；保存后提交到 GitHub 即自动部署。字段说明见同目录 README.md。",
+  "version": 1,
+  "title": "Tonmyn 的导航页",
+  "description": "我总是爱蹲下来看地上时光的痕迹，像一行一行蚂蚁穿越我的记忆。",
+  "footer": "Copyright ©2026 Tonmyn",
+  "theme": {
+    "skin": "flat",
+    "mode": "auto",
+    "background": "bing"
+  },
+  "engines": [
+    {
+      "id": "baidu",
+      "name": "百度一下",
+      "url": "https://www.baidu.com/s?wd=%s"
+    },
+    {
+      "id": "sogou",
+      "name": "搜狗搜索",
+      "url": "https://www.sogou.com/web?query=%s"
+    },
+    {
+      "id": "bing",
+      "name": "Bing 必应",
+      "url": "https://www.bing.com/search?q=%s"
+    },
+    {
+      "id": "zhihu",
+      "name": "知乎搜索",
+      "url": "https://www.zhihu.com/search?type=content&q=%s"
+    },
+    {
+      "id": "bili",
+      "name": "哔哩哔哩",
+      "url": "https://search.bilibili.com/all?keyword=%s"
+    },
+    {
+      "id": "weibo",
+      "name": "微博搜索",
+      "url": "https://s.weibo.com/weibo?q=%s"
+    },
+    {
+      "id": "google",
+      "name": "谷歌搜索",
+      "url": "https://www.google.com/search?q=%s"
+    },
+    {
+      "id": "fanyi",
+      "name": "在线翻译",
+      "url": "https://fanyi.baidu.com/#auto/zh/%s"
+    }
+  ],
+  "categories": [
+    {
+      "name": "常用导航",
+      "icon": "🔥",
+      "sites": [
+        {
+          "name": "哔哩哔哩",
+          "url": "https://www.bilibili.com/",
+          "note": ""
+        },
+        {
+          "name": "淘宝",
+          "url": "https://www.taobao.com/",
+          "note": ""
+        },
+        {
+          "name": "阿里1688",
+          "url": "https://www.1688.com/",
+          "icon": "https://img.cdn.tonmyn.top/1688.png",
+          "note": ""
+        },
+        {
+          "name": "微博",
+          "url": "https://www.weibo.com/",
+          "note": ""
+        },
+        {
+          "name": "微信文件传输助手",
+          "url": "https://filehelper.weixin.qq.com/",
+          "note": ""
+        },
+        {
+          "name": "互传",
+          "url": "https://es.vivo.com/",
+          "note": ""
+        },
+        {
+          "name": "立创商城",
+          "url": "https://www.szlcsc.com/",
+          "icon": "sitelogo/20231116014815721.ico",
+          "note": ""
+        },
+        {
+          "name": "三维猴",
+          "url": "https://www.sanweihou.com/",
+          "icon": "sitelogo/20231228093811867.ico",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "社交",
+      "icon": "💬",
+      "sites": [
+        {
+          "name": "知乎",
+          "url": "https://www.zhihu.com/explore",
+          "note": ""
+        },
+        {
+          "name": "豆瓣",
+          "url": "https://www.douban.com/",
+          "note": ""
+        },
+        {
+          "name": "简书",
+          "url": "https://www.jianshu.com/",
+          "note": ""
+        },
+        {
+          "name": "QQ邮箱",
+          "url": "https://mail.qq.com/",
+          "note": ""
+        },
+        {
+          "name": "Gmail",
+          "url": "https://mail.google.com/",
+          "note": ""
+        },
+        {
+          "name": "Hotmail",
+          "url": "https://outlook.live.com/mail/",
+          "note": ""
+        },
+        {
+          "name": "网易邮箱",
+          "url": "https://mail.163.com/",
+          "note": ""
+        },
+        {
+          "name": "新浪邮箱",
+          "url": "https://mail.sina.com.cn/",
+          "note": ""
+        },
+        {
+          "name": "阿里邮箱",
+          "url": "https://mail.aliyun.com/",
+          "note": ""
+        },
+        {
+          "name": "Memos",
+          "url": "https://memos.tonmyn.top",
+          "icon": "sitelogo/20230221095247372.png",
+          "note": ""
+        },
+        {
+          "name": "Youtube",
+          "url": "https://www.youtube.com/",
+          "icon": "sitelogo/20230318102000325.ico",
+          "note": ""
+        },
+        {
+          "name": "Discord",
+          "url": "https://discord.com/channels/@me",
+          "icon": "https://img.cdn.tonmyn.top/ec2c34cadd4b5f4594415127380a85e6[1].ico",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "存储",
+      "icon": "🗄️",
+      "sites": [
+        {
+          "name": "OpenList",
+          "url": "https://clouds.tonmyn.top/",
+          "icon": "https://img.cdn.tonmyn.top/uploads/2025/11/logo-openlist.png",
+          "note": ""
+        },
+        {
+          "name": "Cloudreve",
+          "url": "https://cloud.tonmyn.top",
+          "icon": "https://img.cdn.tonmyn.top/logo192.png",
+          "note": ""
+        },
+        {
+          "name": "阿里云盘",
+          "url": "https://www.aliyundrive.com/",
+          "note": ""
+        },
+        {
+          "name": "百度网盘",
+          "url": "https://pan.baidu.com/",
+          "note": ""
+        },
+        {
+          "name": "蓝奏云",
+          "url": "https://www.lanzou.com/",
+          "note": ""
+        },
+        {
+          "name": "迅雷云盘",
+          "url": "https://pan.xunlei.com/",
+          "note": ""
+        },
+        {
+          "name": "115网盘",
+          "url": "https://115.com/",
+          "icon": "sitelogo/img_6a86ff6f65936.ico",
+          "note": ""
+        },
+        {
+          "name": "天翼云盘",
+          "url": "https://cloud.189.cn/",
+          "note": ""
+        },
+        {
+          "name": "UC网盘",
+          "url": "https://www.yun.cn/",
+          "note": ""
+        },
+        {
+          "name": "夸克网盘",
+          "url": "https://pan.quark.cn/",
+          "icon": "sitelogo/20230221012832722.ico",
+          "note": ""
+        },
+        {
+          "name": "qBittorrent",
+          "url": "https://qb.tonmyn.top",
+          "icon": "https://img.cdn.tonmyn.top/29381f30e924b899a9019a6a43560a950a7b0208581a[1]",
+          "note": ""
+        },
+        {
+          "name": "GYING",
+          "url": "https://www.xn--74qz10cqsltibh40akss.com/",
+          "icon": "sitelogo/20230220015920940.ico",
+          "note": ""
+        },
+        {
+          "name": "UBits",
+          "url": "https://ubits.club",
+          "icon": "sitelogo/20230906053050695.ico",
+          "note": ""
+        },
+        {
+          "name": "PTerClub",
+          "url": "https://pterclub.com/login.php",
+          "icon": "sitelogo/20230907103645363.ico",
+          "note": ""
+        },
+        {
+          "name": "海胆之家",
+          "url": "https://www.haidan.video/",
+          "icon": "sitelogo/20231006032217802.ico",
+          "note": ""
+        },
+        {
+          "name": "ZmPT",
+          "url": "https://zmpt.cc/index.php",
+          "icon": "sitelogo/20231108112307340.ico",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "博客",
+      "icon": "📝",
+      "sites": [
+        {
+          "name": "unRAID使用分享",
+          "url": "https://www.jackiewu.top/",
+          "icon": "sitelogo/20231127113125204.ico",
+          "note": ""
+        },
+        {
+          "name": "W3school",
+          "url": "http://www.w3school.com.cn/",
+          "note": ""
+        },
+        {
+          "name": "菜鸟教程",
+          "url": "https://www.runoob.com/",
+          "icon": "sitelogo/20230317092704155.ico",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "AI工具",
+      "icon": "🤖",
+      "sites": [
+        {
+          "name": "豆包",
+          "url": "https://www.doubao.com/chat/",
+          "icon": "sitelogo/img_67ada9f9556ca.png",
+          "note": ""
+        },
+        {
+          "name": "文心一言",
+          "url": "https://chat.baidu.com/",
+          "icon": "sitelogo/img_67adaa183ea74.ico",
+          "note": ""
+        },
+        {
+          "name": "Deepseek",
+          "url": "https://www.deepseek.com/",
+          "icon": "sitelogo/img_67adaa3513860.ico",
+          "note": ""
+        },
+        {
+          "name": "AiPPT",
+          "url": "https://www.aippt.cn/",
+          "icon": "sitelogo/img_67adaa5053ef9.ico",
+          "note": ""
+        },
+        {
+          "name": "智谱清言",
+          "url": "https://chatglm.cn/",
+          "icon": "sitelogo/img_67adaa7664387.ico",
+          "note": ""
+        },
+        {
+          "name": "讯飞绘镜",
+          "url": "https://typemovie.art/",
+          "icon": "sitelogo/img_67adaaad8c02d.ico",
+          "note": ""
+        },
+        {
+          "name": "白日梦AI",
+          "url": "https://aibrm.com/",
+          "icon": "sitelogo/img_67adaabd674b8.png",
+          "note": ""
+        },
+        {
+          "name": "美图设计室",
+          "url": "https://www.designkit.com/",
+          "icon": "sitelogo/img_67adaae4994b3.ico",
+          "note": ""
+        },
+        {
+          "name": "AI工具集",
+          "url": "https://ai-bot.cn/",
+          "icon": "sitelogo/img_67adaaffba8df.png",
+          "note": ""
+        },
+        {
+          "name": "堆友",
+          "url": "https://d.design/",
+          "icon": "https://img.alicdn.com/imgextra/i2/O1CN01chTRfM1RHRCkxMMSn_!!6000000002086-0-tps-200-200.jpg",
+          "note": ""
+        },
+        {
+          "name": "Kimi",
+          "url": "https://kimi.moonshot.cn/",
+          "icon": "sitelogo/img_67adab5905261.ico",
+          "note": ""
+        },
+        {
+          "name": "LiblibAI",
+          "url": "https://www.liblib.art/",
+          "icon": "sitelogo/img_67adc2343c08a.ico",
+          "note": ""
+        },
+        {
+          "name": "腾讯元宝",
+          "url": "https://yuanbao.tencent.com/",
+          "icon": "sitelogo/img_67b7de1acbd0b.png",
+          "note": ""
+        },
+        {
+          "name": "千问",
+          "url": "https://www.qianwen.com/",
+          "icon": "sitelogo/img_6983eb8305490.png",
+          "note": ""
+        },
+        {
+          "name": "硅基流动",
+          "url": "https://www.siliconflow.cn/",
+          "icon": "https://cloud.siliconflow.cn/favicon.ico",
+          "note": ""
+        },
+        {
+          "name": "超算互联网",
+          "url": "https://www.scnet.cn/ui/mall/",
+          "icon": "sitelogo/img_6a87a70b8645a.ico",
+          "note": ""
+        },
+        {
+          "name": "Deepseek-Harness",
+          "url": "https://dsh.tonmyn.top",
+          "icon": "https://www.deepseek.com/harness/favicon.svg",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "工具",
+      "icon": "🛠️",
+      "sites": [
+        {
+          "name": "在线工具",
+          "url": "https://tool.lu/",
+          "note": ""
+        },
+        {
+          "name": "IP查询",
+          "url": "https://www.ip138.com/",
+          "note": ""
+        },
+        {
+          "name": "文档在线转换",
+          "url": "https://xpdf.net/",
+          "note": ""
+        },
+        {
+          "name": "谷歌翻译",
+          "url": "https://translate.google.cn/?hl=zh-CN",
+          "note": ""
+        },
+        {
+          "name": "有道翻译",
+          "url": "https://fanyi.youdao.com/",
+          "note": ""
+        },
+        {
+          "name": "HTML在线运行",
+          "url": "https://c.runoob.com/front-end/61/",
+          "note": ""
+        },
+        {
+          "name": "MD编辑器",
+          "url": "https://www.lylme.com/html/",
+          "note": ""
+        },
+        {
+          "name": "微PE工具",
+          "url": "http://www.wepe.com.cn/",
+          "note": ""
+        },
+        {
+          "name": "在线代码格式化",
+          "url": "https://tool.oschina.net/codeformat/html/",
+          "note": ""
+        },
+        {
+          "name": "JS混淆器",
+          "url": "http://tool.chinaz.com/tools/jscodeconfusion.aspx",
+          "note": ""
+        },
+        {
+          "name": "站长工具",
+          "url": "http://tool.chinaz.com/",
+          "note": ""
+        },
+        {
+          "name": "在线Ping",
+          "url": "https://ping.chinaz.com/",
+          "note": ""
+        },
+        {
+          "name": "ICP备案查询",
+          "url": "https://icp.chinaz.com/",
+          "note": ""
+        },
+        {
+          "name": "在线PS",
+          "url": "https://www.photopea.com/",
+          "note": ""
+        },
+        {
+          "name": "APK combo",
+          "url": "https://apkcombo.com/downloader/",
+          "icon": "https://img.cdn.tonmyn.top/apkcombo-icon.svg",
+          "note": ""
+        },
+        {
+          "name": "ChatGPT",
+          "url": "https://chat.openai.com/chat",
+          "icon": "https://img.cdn.tonmyn.top/favicon-32x32[1].png",
+          "note": ""
+        },
+        {
+          "name": "AnyConv",
+          "url": "https://anyconv.com/",
+          "icon": "sitelogo/20230417045337333.ico",
+          "note": ""
+        },
+        {
+          "name": "Stirling PDF",
+          "url": "https://convpdf.tonmyn.top/",
+          "icon": "sitelogo/20230909095029121.ico",
+          "note": ""
+        },
+        {
+          "name": "移动云手机",
+          "url": "https://cp.139.com/",
+          "icon": "sitelogo/20231222125839886.ico",
+          "note": ""
+        },
+        {
+          "name": "潘通色号",
+          "url": "http://4008852222.com/pantone/search/input.htm",
+          "icon": "sitelogo/img_6641aee1a0e66.ico",
+          "note": ""
+        },
+        {
+          "name": "SVG to Data URI encoder",
+          "url": "https://heyallan.github.io/svg-to-data-uri/",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "开发",
+      "icon": "💻",
+      "sites": [
+        {
+          "name": "Github",
+          "url": "https://github.com/",
+          "note": ""
+        },
+        {
+          "name": "码云Gitee",
+          "url": "https://gitee.com/",
+          "note": ""
+        },
+        {
+          "name": "Linux命令查询",
+          "url": "https://linux.lylme.com/",
+          "note": ""
+        },
+        {
+          "name": "CSDN",
+          "url": "https://www.csdn.net/",
+          "note": ""
+        },
+        {
+          "name": "CdnJs",
+          "url": "https://cdnjs.com/",
+          "note": ""
+        },
+        {
+          "name": "火山引擎",
+          "url": "https://console.volcengine.com/home",
+          "note": ""
+        },
+        {
+          "name": "Font Awesome",
+          "url": "https://fontawesome.com/icons?https://fontawesome.com/",
+          "note": ""
+        },
+        {
+          "name": "MSDN我告诉你",
+          "url": "https://msdn.itellyou.cn/",
+          "note": ""
+        },
+        {
+          "name": "腾讯云",
+          "url": "https://cloud.tencent.com/",
+          "note": ""
+        },
+        {
+          "name": "阿里云",
+          "url": "https://homenew.console.aliyun.com/?spm=5176.19720258.J_8058803260.12.42f62c4aizPyn8",
+          "note": ""
+        },
+        {
+          "name": "UCloud",
+          "url": "https://console.ucloud.cn/",
+          "icon": "https://img.cdn.tonmyn.top/favicon-ucloud.ico",
+          "note": ""
+        },
+        {
+          "name": "七牛云",
+          "url": "https://portal.qiniu.com/home",
+          "icon": "sitelogo/20230220111740332.ico",
+          "note": ""
+        },
+        {
+          "name": "华为云",
+          "url": "https://console.huaweicloud.com/console/?region=cn-north-1#/home",
+          "note": ""
+        },
+        {
+          "name": "Amazon",
+          "url": "https://ap-east-1.console.aws.amazon.com/ec2/home?region=ap-east-1#Home:",
+          "note": ""
+        },
+        {
+          "name": "阿里巴巴开源镜像站",
+          "url": "https://developer.aliyun.com/mirror/",
+          "icon": "sitelogo/20230609103712548.ico",
+          "note": ""
+        },
+        {
+          "name": "甲骨文Oracle",
+          "url": "https://cloud.oracle.com/compute/instances/ocid1.instance.oc1.phx.anyhqljt6z4qu7ic2x3jb3hzaa3b4lcpb2x62n3bl26kkpl3fjgwzb3o73ha?region=us-phoenix-1",
+          "icon": "https://img.cdn.tonmyn.top/favicon[1].png",
+          "note": ""
+        },
+        {
+          "name": "MakerWorld",
+          "url": "https://makerworld.com.cn/zh",
+          "icon": "https://makerworld.com.cn/favicon_new.png",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "设计 ▪ 视觉",
+      "icon": "🎨",
+      "sites": [
+        {
+          "name": "Office模板",
+          "url": "https://www.officeplus.cn/",
+          "note": ""
+        },
+        {
+          "name": "搞定设计",
+          "url": "https://www.gaoding.com/",
+          "note": ""
+        },
+        {
+          "name": "CG模型网",
+          "url": "https://www.cgmodel.com/",
+          "icon": "sitelogo/20230220020406653.ico",
+          "note": ""
+        },
+        {
+          "name": "千库网",
+          "url": "https://588ku.com/",
+          "note": ""
+        },
+        {
+          "name": "图怪兽",
+          "url": "https://818ps.com",
+          "note": ""
+        },
+        {
+          "name": "站酷",
+          "url": "https://www.zcool.com.cn/",
+          "note": ""
+        },
+        {
+          "name": "阿里图标",
+          "url": "https://www.iconfont.cn/",
+          "note": ""
+        },
+        {
+          "name": "IconFinder",
+          "url": "https://www.iconfinder.com/",
+          "note": ""
+        },
+        {
+          "name": "优设教程",
+          "url": "https://uiiiuiii.com/",
+          "note": ""
+        },
+        {
+          "name": "Yanko Design",
+          "url": "https://www.yankodesign.com/category/productdesign/",
+          "icon": "sitelogo/20230220014650203.ico",
+          "note": ""
+        },
+        {
+          "name": "设计导航",
+          "url": "http://hao.shejidaren.com/",
+          "icon": "sitelogo/20230220014728662.ico",
+          "note": ""
+        },
+        {
+          "name": "Red Dot Design Award",
+          "url": "https://www.red-dot.org/zh",
+          "icon": "sitelogo/20230220014824972.ico",
+          "note": ""
+        },
+        {
+          "name": "工业设计网",
+          "url": "http://go.cndesign.com/list_28.html",
+          "icon": "sitelogo/20230220014851295.ico",
+          "note": ""
+        },
+        {
+          "name": "普象网",
+          "url": "https://www.puxiang.com/",
+          "icon": "sitelogo/20230220014926323.ico",
+          "note": ""
+        },
+        {
+          "name": "优概念",
+          "url": "https://www.ugainian.com/",
+          "icon": "https://www.ugainian.com/img/favicon.ico",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "name": "游戏娱乐",
+      "icon": "🎮",
+      "sites": [
+        {
+          "name": "STEAM",
+          "url": "https://store.steampowered.com/",
+          "note": ""
+        },
+        {
+          "name": "Sleepcraft Server",
+          "url": "https://mcblog.tonmyn.top/",
+          "icon": "https://img.cdn.tonmyn.top/20230213102109354.png",
+          "note": ""
+        },
+        {
+          "name": "飞牛影视",
+          "url": "http://ctre2.tonmyn.top:18000/v",
+          "icon": "https://img.cdn.tonmyn.top/uploads/2025/12/2_xUvkfrdn_favicon-fn.png",
+          "note": ""
+        },
+        {
+          "name": "酷狗音乐",
+          "url": "https://www.kugou.com/",
+          "note": ""
+        },
+        {
+          "name": "QQ音乐",
+          "url": "https://y.qq.com/",
+          "note": ""
+        },
+        {
+          "name": "网易云音乐",
+          "url": "https://music.163.com/",
+          "note": ""
+        },
+        {
+          "name": "飞牛音乐",
+          "url": "https://music.tonmyn.top",
+          "icon": "https://img.cdn.tonmyn.top/uploads/2024/12/favicon-32x32[1].png",
+          "note": ""
+        }
+      ]
+    }
+  ],
+  "heroTitle": "上网，从这里开始！"
+}
