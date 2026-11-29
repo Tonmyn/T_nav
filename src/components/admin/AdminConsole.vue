@@ -29,10 +29,9 @@ const activeCatId = ref('')
 const dialog = ref(null)
 const form = ref({})
 const pendingIcon = ref(null)
-const lockedMeta = ref({ passwordHash: '', categories: [] })
-const newPassword = ref('')
 const metaLoading = ref(false)
-const iconBroken = ref(false) // { path, buffer, preview }
+const iconBroken = ref(false)
+const logoPreview = ref('') // { path, buffer, preview }
 
 const tint = (hex) => (hex ? { color: hex } : {})
 
@@ -102,32 +101,8 @@ async function load() {
       menu: d.menu || [],
       theme: d.theme || { skin: 'flat', mode: 'auto', background: 'bing' },
     }
-    let lockedCats = []
-    try {
-      const file = await getFileContent('data/locked.json', false, true)
-      if (file?.exists !== false && file?.content) {
-        const parsed = JSON.parse(file.content)
-        lockedMeta.value = {
-          passwordHash: parsed.passwordHash || '',
-          categories: parsed.categories || [],
-        }
-        lockedCats = (parsed.categories || []).map((cat, i) => ({
-          ...cat,
-          id: `locked-${i}`,
-          encrypted: true,
-          enabled: cat.enabled !== false,
-          sites: (cat.sites || []).map((site, j) => ({
-            ...site,
-            id: `locked-${i}-${j}`,
-            description: site.note || site.description || '',
-            enabled: site.enabled !== false,
-          })),
-        }))
-      }
-    } catch {
-      /* 没有加密分组时忽略 */
-    }
-    data.value.categories = [...(d.categories || []), ...lockedCats]
+    data.value.categories = d.categories || []
+
     if (!activeCatId.value && data.value.categories.length) activeCatId.value = data.value.categories[0].id
   } catch (e) {
     error.value = e.message || '加载失败'
@@ -145,49 +120,8 @@ async function save() {
     }
     if (files.length) data.value._pendingFiles = []
 
-    const allCats = data.value.categories || []
-    const publicCats = allCats.filter((cat) => !cat.encrypted)
-    const encryptedCats = allCats.filter((cat) => cat.encrypted)
+    await saveCategoriesToGitHub(data.value)
 
-    const cleanLocked = encryptedCats.map((cat) => ({
-      name: cat.name || '',
-      ...(cat.emoji ? { emoji: cat.emoji } : {}),
-      ...(cat.icon ? { icon: cat.icon } : {}),
-      ...(cat.color ? { color: cat.color } : {}),
-      ...(cat.enabled === false ? { enabled: false } : {}),
-      sites: (cat.sites || []).map((site) => ({
-        name: site.name || '',
-        url: site.url || '',
-        ...(site.icon ? { icon: site.icon } : {}),
-        ...(site.color ? { color: site.color } : {}),
-        ...(site.enabled === false ? { enabled: false } : {}),
-        ...(site.description ? { note: site.description } : {}),
-      })),
-    }))
-
-    let passwordHash = lockedMeta.value.passwordHash
-    if (newPassword.value.trim()) {
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(newPassword.value.trim()))
-      passwordHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('')
-    }
-
-    const currentLocked = await getFileContent('data/locked.json', false, true)
-    const lockedSha = currentLocked?.exists === false ? undefined : currentLocked?.sha
-    const needLockedWrite =
-      encryptedCats.length > 0 || Boolean(newPassword.value.trim()) || currentLocked?.exists === false
-    if (needLockedWrite) {
-      const lockedJson = JSON.stringify({ passwordHash, categories: cleanLocked }, null, 2) + '\n'
-      await updateFileContent(
-        'data/locked.json',
-        lockedJson,
-        `chore: 更新加密分组 - ${new Date().toLocaleString('zh-CN')}`,
-        lockedSha,
-      )
-    }
-    lockedMeta.value = { passwordHash, categories: cleanLocked }
-    newPassword.value = ''
-
-    await saveCategoriesToGitHub({ ...data.value, categories: publicCats })
     flash('已提交到仓库，约 1 分钟后生效')
   } catch (e) {
     error.value = e.message || '保存失败'
@@ -206,6 +140,12 @@ function move(list, index, dir) {
 }
 
 /* ───────── 启用开关 ───────── */
+function moveEdge(list, index, position) {
+  const [item] = list.splice(index, 1)
+  list.splice(position === 'top' ? 0 : list.length, 0, item)
+  list.forEach((it, i) => (it.order = i))
+}
+
 function toggle(item) {
   item.enabled = item.enabled === false
 }
@@ -280,6 +220,26 @@ function removeItem(list, index) {
   if (!confirm('确定删除这一项吗？保存后生效')) return
   list.splice(index, 1)
   flash('已删除（记得点保存）')
+}
+
+async function onLogoFile(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
+  const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg'].includes(ext) ? ext : 'png'
+  const path = `public/logo.${safeExt}`
+  const buffer = await file.arrayBuffer()
+  logoPreview.value = await new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => resolve('')
+    reader.readAsDataURL(file)
+  })
+  data.value._pendingFiles = data.value._pendingFiles || []
+  data.value._pendingFiles.push({ path, buffer })
+  data.value.logo = `logo.${safeExt}`
+  flash('已选择 logo，保存时才会上传')
 }
 
 async function onIconFile(event) {
@@ -372,20 +332,17 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>类型</th><th>链接数</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>链接数</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(cat, i) in categories" :key="cat.id">
               <td class="sort">
+                <button title="置顶" :disabled="i === 0" @click="moveEdge(categories, i, 'top')">⇤</button>
                 <button :disabled="i === 0" @click="move(categories, i, -1)">↑</button>
                 <button :disabled="i === categories.length - 1" @click="move(categories, i, 1)">↓</button>
+                <button title="置底" :disabled="i === categories.length - 1" @click="moveEdge(categories, i, 'bottom')">⇥</button>
               </td>
               <td>{{ cat.name }}</td>
-              <td>
-                <span class="badge" :class="cat.encrypted ? 'lock' : 'on'">
-                  {{ cat.encrypted ? '加密' : '公开' }}
-                </span>
-              </td>
               <td>{{ (cat.sites || []).length }}</td>
               <td>
                 <button class="badge" :class="cat.enabled === false ? 'off' : 'on'" @click="toggle(cat)">
@@ -411,7 +368,7 @@ onMounted(load)
             :class="{ active: currentCategory && cat.id === currentCategory.id }"
             @click="activeCatId = cat.id"
           >
-            {{ cat.encrypted ? '🔒 ' : '' }}{{ cat.name }}
+            {{ cat.name }}
           </button>
         </div>
         <div class="head">
@@ -427,8 +384,10 @@ onMounted(load)
           <tbody>
             <tr v-for="(site, i) in links" :key="site.id">
               <td class="sort">
+                <button title="置顶" :disabled="i === 0" @click="moveEdge(links, i, 'top')">⇤</button>
                 <button :disabled="i === 0" @click="move(links, i, -1)">↑</button>
                 <button :disabled="i === links.length - 1" @click="move(links, i, 1)">↓</button>
+                <button title="置底" :disabled="i === links.length - 1" @click="moveEdge(links, i, 'bottom')">⇥</button>
               </td>
               <td>{{ site.name }}</td>
               <td class="url"><a :href="site.url" target="_blank" rel="noopener">{{ site.url }}</a></td>
@@ -460,8 +419,10 @@ onMounted(load)
           <tbody>
             <tr v-for="(engine, i) in engines" :key="engine.id">
               <td class="sort">
+                <button title="置顶" :disabled="i === 0" @click="moveEdge(engines, i, 'top')">⇤</button>
                 <button :disabled="i === 0" @click="move(engines, i, -1)">↑</button>
                 <button :disabled="i === engines.length - 1" @click="move(engines, i, 1)">↓</button>
+                <button title="置底" :disabled="i === engines.length - 1" @click="moveEdge(engines, i, 'bottom')">⇥</button>
               </td>
               <td>{{ engine.name }}</td>
               <td class="url">{{ engine.url }}</td>
@@ -492,8 +453,10 @@ onMounted(load)
           <tbody>
             <tr v-for="(item, i) in menuItems" :key="`${item.name}-${i}`">
               <td class="sort">
+                <button title="置顶" :disabled="i === 0" @click="moveEdge(menuItems, i, 'top')">⇤</button>
                 <button :disabled="i === 0" @click="move(menuItems, i, -1)">↑</button>
                 <button :disabled="i === menuItems.length - 1" @click="move(menuItems, i, 1)">↓</button>
+                <button title="置底" :disabled="i === menuItems.length - 1" @click="moveEdge(menuItems, i, 'bottom')">⇥</button>
               </td>
               <td>{{ item.name }}</td>
               <td class="url">{{ item.url }}</td>
@@ -513,15 +476,15 @@ onMounted(load)
 
       <!-- 系统设置 -->
       <section v-else class="settings">
+        <h3>站点信息</h3>
         <div class="grid">
           <label>网站标题<input v-model="data.title" /></label>
-          <label class="switch-row">
-            <input
-              type="checkbox"
-              :checked="data.hitokoto !== false"
-              @change="data.hitokoto = $event.target.checked"
-            />
-            显示随机一言（副标题取自 public/quotes.txt）
+          <label>页脚文字<input v-model="data.icp" /></label>
+          <label>默认搜索引擎
+            <select v-model="data.search">
+              <option value="">（默认）</option>
+              <option v-for="e in engineOptions" :key="e.value" :value="e.value">{{ e.label }}</option>
+            </select>
           </label>
           <label>链接跳转方式
             <select v-model="data.target">
@@ -529,12 +492,17 @@ onMounted(load)
               <option value="_blank">新窗口打开</option>
             </select>
           </label>
-          <label>页脚文字<input v-model="data.icp" /></label>
-          <label>默认搜索引擎
-            <select v-model="data.search">
-              <option value="">（默认）</option>
-              <option v-for="e in engineOptions" :key="e.value" :value="e.value">{{ e.label }}</option>
-            </select>
+        </div>
+
+        <h3>外观</h3>
+        <div class="grid">
+          <label class="switch-row">
+            <input
+              type="checkbox"
+              :checked="data.hitokoto !== false"
+              @change="data.hitokoto = $event.target.checked"
+            />
+            显示随机一言（副标题取自 public/quotes.txt）
           </label>
           <label>配色
             <select v-model="data.theme.skin">
@@ -558,6 +526,22 @@ onMounted(load)
             </select>
           </label>
         </div>
+
+        <label>
+          站点 logo（浏览器标签页图标）
+          <span class="icon-row">
+            <span class="icon-preview">
+              <img :src="logoPreview || data.logo || '/logo.png'" alt="" referrerpolicy="no-referrer" />
+            </span>
+            <input v-model="data.logo" placeholder="logo.png 或 https://..." />
+            <label class="upload-btn">
+              选择文件
+              <input type="file" accept="image/*" @change="onLogoFile" />
+            </label>
+          </span>
+        </label>
+
+        <h3>内容</h3>
         <label class="textarea">
           关于页内容（纯文本，一行一段）
           <textarea v-model="data.about" rows="8" placeholder="写一段关于本站的介绍，会显示在 /about 页面" />
@@ -635,10 +619,6 @@ onMounted(load)
           <span v-if="fallbackIconUrl" class="icon-hint">
             未设置图标，前台显示默认图标 🔗，可点「获取」自动填写。
           </span>
-        </label>
-        <label v-if="dialog.type === 'category'" class="switch">
-          <input type="checkbox" :checked="form.encrypted === true" @change="form.encrypted = $event.target.checked" />
-          加密分组（需查看密码才能在首页显示）
         </label>
 
         <div class="modal-actions">
@@ -738,7 +718,7 @@ onMounted(load)
   color: #2563eb;
 }
 .sort button {
-  width: 26px;
+  width: 24px;
   height: 24px;
   border: 1px solid #e5e7eb;
   background: #fff;
@@ -825,6 +805,14 @@ onMounted(load)
   border-radius: 10px;
   padding: 18px;
 }
+.settings h3 {
+  margin: 18px 0 10px;
+  font-size: 14px;
+  color: #111827;
+}
+.settings h3:first-child {
+  margin-top: 0;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -852,18 +840,33 @@ textarea {
 .textarea {
   margin-top: 6px;
 }
-.inline-row {
+.inline-row,
+.color-row,
+.icon-row {
   display: flex;
-  gap: 8px;
   align-items: center;
+  gap: 8px;
 }
 .inline-row input,
-.inline-row .btn {
+.color-row input,
+.icon-row input {
+  flex: 1;
+  min-width: 0;
   height: 36px;
   box-sizing: border-box;
+  padding: 0 10px;
+  font-size: 13px;
 }
-.inline-row input {
-  flex: 1;
+.inline-row .btn,
+.color-row .picker-btn,
+.icon-row .icon-preview,
+.icon-row .upload-btn {
+  height: 36px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
 }
 .emoji-list {
   display: flex;
@@ -881,20 +884,47 @@ textarea {
   font-size: 15px;
   line-height: 1;
 }
-.color-row,
-.icon-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.color-row .picker-btn {
+  position: relative;
+  overflow: hidden;
+  width: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
 }
-.color-row input,
-.icon-row input {
-  height: 36px;
-  box-sizing: border-box;
+.color-row .picker-btn input[type='color'] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
 }
-.color-row .picker-btn,
-.icon-row .icon-preview,
-.icon-row .upload-btn {
+.color-row .hex {
+  flex: 1;
+}
+.icon-row .icon-preview {
+  width: 36px;
+  border-radius: 9px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  overflow: hidden;
+}
+.icon-row .icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.icon-row .icon-preview i {
+  font-style: normal;
+  font-size: 11px;
+  color: #9ca3af;
+}
+.icon-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #94a3b8;
+  word-break: break-all;
+}
+.upload-btn {
   height: 36px;
   box-sizing: border-box;
 }
@@ -971,12 +1001,6 @@ textarea {
   inset: 0;
   opacity: 0;
   cursor: pointer;
-}
-.icon-hint {
-  margin-top: 4px;
-  font-size: 12px;
-  color: #94a3b8;
-  word-break: break-all;
 }
 .upload-btn.disabled {
   opacity: 0.6;

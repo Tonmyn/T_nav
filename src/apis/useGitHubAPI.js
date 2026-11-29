@@ -114,6 +114,7 @@ export function useGitHubAPI() {
     if (footer) out.footer = footer
     out.theme = data.theme || prev.theme || { skin: 'glass', mode: 'auto', background: 'bing' }
     if (data.search) out.search = data.search
+    if (data.logo) out.logo = data.logo
     if (data.hitokoto === false) out.hitokoto = false
     if (data.target === '_blank') out.target = '_blank'
     if (data.heroTitle || prev.heroTitle) out.heroTitle = data.heroTitle ?? prev.heroTitle

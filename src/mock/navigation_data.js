@@ -70,6 +70,7 @@ export function normalizeNavJson(raw) {
       order: i,
     })),
     about: raw.about || '',
+    logo: raw.logo || '',
     hitokoto: raw.hitokoto !== false,
     target: raw.target === '_blank' ? '_blank' : '_self',
     categories,

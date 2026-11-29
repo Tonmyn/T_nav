@@ -22,55 +22,12 @@ const menu = computed(() => {
 
 /* 分类 / 链接：过滤禁用项，空分类不渲染 */
 const visibleCategories = computed(() =>
-  [...(categories.value || []), ...lockedCategories.value]
+  (categories.value || [])
     .filter((cat) => cat.enabled !== false)
     .map((cat) => ({ ...cat, sites: (cat.sites || []).filter((site) => site.enabled !== false) }))
     .filter((cat) => cat.sites.length > 0),
 )
 
-function normalizeLocked(list) {
-  return (list || [])
-    .filter((cat) => cat && cat.name)
-    .map((cat, ci) => ({
-      id: `locked-${ci}`,
-      name: cat.name,
-      emoji: cat.emoji || '',
-      icon: cat.icon || '',
-      color: cat.color || '',
-      enabled: cat.enabled !== false,
-      sites: (cat.sites || []).map((site, si) => ({
-        id: `locked-${ci}-${si}`,
-        name: site.name || '',
-        url: site.url || '',
-        icon: site.icon || '',
-        color: site.color || '',
-        description: site.note || '',
-        enabled: site.enabled !== false,
-      })),
-    }))
-}
-
-async function loadLocked() {
-  const token = localStorage.getItem('tnav.unlock')
-  const exp = Number(localStorage.getItem('tnav.unlockExp') || 0)
-  if (!token || exp < Date.now()) {
-    localStorage.removeItem('tnav.unlock')
-    localStorage.removeItem('tnav.unlockExp')
-    return
-  }
-  try {
-    const res = await fetch(`/api/locked?token=${encodeURIComponent(token)}`, { cache: 'no-store' })
-    if (res.status === 401) {
-      localStorage.removeItem('tnav.unlock')
-      localStorage.removeItem('tnav.unlockExp')
-      return
-    }
-    const result = await res.json()
-    if (result.success) lockedCategories.value = normalizeLocked(result.data.categories)
-  } catch {
-    /* 解锁失败就按未解锁处理 */
-  }
-}
 
 /* ───────── 搜索引擎 ───────── */
 const FALLBACK_ENGINES = [
@@ -124,7 +81,6 @@ function engineIcon(engine) {
 /* ───────── 搜索 ───────── */
 const query = ref('')
 const hitokoto = ref('')
-const lockedCategories = ref([])
 
 function submitSearch() {
   const q = query.value.trim()
@@ -211,6 +167,16 @@ async function handleUnlock() {
   }
 }
 
+function applyFavicon() {
+  const logo = String(mockData.logo || '').trim()
+  if (!logo) return
+  const href = /^https?:\/\//i.test(logo) || logo.startsWith('/') ? logo : `/${logo}`
+  const icon = document.querySelector('link[rel="icon"]')
+  if (icon) icon.setAttribute('href', href)
+  const touch = document.querySelector('link[rel="apple-touch-icon"]')
+  if (touch) touch.setAttribute('href', href)
+}
+
 async function loadHitokoto() {
   if (!mockData.hitokoto) return
   try {
@@ -230,7 +196,7 @@ async function loadHitokoto() {
 onMounted(() => {
   fetchCategories()
   loadHitokoto()
-  loadLocked()
+  applyFavicon()
   refreshBackground()
   initLock()
   timer = setInterval(() => (now.value = new Date()), 1000)
