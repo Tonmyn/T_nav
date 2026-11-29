@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
               :rel="mockData.target === '_blank' ? 'noopener' : undefined"
               :title="site.description || site.name"
             >
-              <SiteIcon :src="site.icon" :name="site.name" fallback="🔗" :size="42" />
+              <SiteIcon :src="site.icon" :name="site.name" fallback="🔗" :size="46" />
               <span class="site-name" :style="site.color ? { color: site.color } : {}">{{ site.name }}</span>
             </a>
           </li>
