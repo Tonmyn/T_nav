@@ -1,5 +1,30 @@
 const GITHUB_API_BASE = 'https://api.github.com'
 
+// GitHub 返回的 base64 带换行，且部分运行时 atob 不容忍空白字符；
+// 这里自己解码，避免 InvalidCharacterError。
+const B64_INDEX = (() => {
+  const map = {}
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+  for (let i = 0; i < chars.length; i++) map[chars[i]] = i
+  return map
+})()
+
+function base64ToUtf8(input) {
+  const clean = String(input).replace(/[^A-Za-z0-9+/=]/g, '')
+  const bytes = []
+  for (let i = 0; i < clean.length; i += 4) {
+    const c0 = B64_INDEX[clean[i]] ?? 0
+    const c1 = B64_INDEX[clean[i + 1]] ?? 0
+    const c2 = B64_INDEX[clean[i + 2]] ?? 0
+    const c3 = B64_INDEX[clean[i + 3]] ?? 0
+    bytes.push((c0 << 2) | (c1 >> 4))
+    if (clean[i + 2] !== '=' && clean[i + 2] !== undefined) bytes.push(((c1 & 15) << 4) | (c2 >> 2))
+    if (clean[i + 3] !== '=' && clean[i + 3] !== undefined) bytes.push(((c2 & 3) << 6) | c3)
+  }
+  return new TextDecoder('utf-8').decode(new Uint8Array(bytes))
+}
+
+
 // 手写 UTF-8 → Base64：避免运行时 btoa 对多字节字符抛 InvalidCharacterError
 const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 function utf8ToBase64(str) {
@@ -94,10 +119,7 @@ const actions = {
 
     let content = data.content
     if (!isBinary) {
-      const raw = atob(data.content)
-      content = decodeURIComponent(
-        raw.split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''),
-      )
+      content = base64ToUtf8(data.content)
     }
     return { exists: true, content, sha: data.sha, path: data.path }
   },
