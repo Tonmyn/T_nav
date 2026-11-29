@@ -10,12 +10,10 @@
       // 首屏前应用主题，避免切换时闪一下
       (function () {
         var d = document.documentElement
-        var paletteIds = ['flat', 'glass', 'ink', 'paper']
-        var skin = localStorage.getItem('tnav.skin') || 'default'
-        var palette = localStorage.getItem('tnav.palette') || ''
-        if (paletteIds.indexOf(skin) >= 0) { palette = skin; skin = 'default' }
-        if (paletteIds.indexOf(palette) < 0) palette = 'flat'
-        var mode = localStorage.getItem('tnav.mode') || 'auto'
+        // 皮肤与配色以 data/nav.json 为准，首屏先给默认值，挂载后由 useTheme 校正
+        var skin = 'default'
+        var palette = 'flat'
+        var mode = 'auto'
         var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         d.dataset.skin = skin
         d.dataset.palette = palette

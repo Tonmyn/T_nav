@@ -9,24 +9,6 @@ const MODES = [
   { id: 'dark', name: '深色' },
 ]
 
-const K = { skin: 'tnav.skin', palette: 'tnav.palette', mode: 'tnav.mode', bg: 'tnav.bg' }
-
-function read(key, fallback) {
-  try {
-    return localStorage.getItem(key) || fallback
-  } catch {
-    return fallback
-  }
-}
-
-function write(key, value) {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    /* 隐私模式下写不进去，忽略 */
-  }
-}
-
 const defaults = mockData.theme || {}
 const skinIds = SKIN_LIST.map((s) => s.id)
 const metaOf = (id) => SKIN_LIST.find((s) => s.id === id) || DEFAULT_SKIN
@@ -35,28 +17,22 @@ const metaOf = (id) => SKIN_LIST.find((s) => s.id === id) || DEFAULT_SKIN
 const legacyPalette = ['flat', 'glass', 'ink', 'paper'].includes(defaults.skin) ? defaults.skin : ''
 const defaultLayout = skinIds.includes(defaults.skin) ? defaults.skin : DEFAULT_SKIN?.id || 'default'
 
-const storedSkin = read(K.skin, '')
-const initialSkin = skinIds.includes(storedSkin) ? storedSkin : defaultLayout
+const initialSkin = defaultLayout
 const initialMeta = metaOf(initialSkin)
 
 const validPalette = (meta, value) => (meta.palettes || []).some((p) => p.id === value)
 const fallbackPalette = (meta) => meta.defaultPalette || meta.palettes?.[0]?.id || ''
 
-const storedPalette = read(K.palette, '')
-const initialPalette = validPalette(initialMeta, storedPalette)
-  ? storedPalette
-  : validPalette(initialMeta, storedSkin)
-    ? storedSkin
-    : validPalette(initialMeta, defaults.palette)
-      ? defaults.palette
-      : validPalette(initialMeta, legacyPalette)
-        ? legacyPalette
-        : fallbackPalette(initialMeta)
+const initialPalette = validPalette(initialMeta, defaults.palette)
+  ? defaults.palette
+  : validPalette(initialMeta, legacyPalette)
+    ? legacyPalette
+    : fallbackPalette(initialMeta)
 
 export const skin = ref(initialSkin)
 export const palette = ref(initialPalette)
-export const mode = ref(read(K.mode, defaults.mode || 'auto'))
-export const background = ref(read(K.bg, defaults.background || 'bing'))
+export const mode = ref(defaults.mode || 'auto')
+export const background = ref(defaults.background || 'bing')
 
 const systemDark = ref(false)
 let mql = null
@@ -84,14 +60,7 @@ watch(skin, () => {
   apply()
 })
 
-watch([palette, mode], () => {
-  write(K.skin, skin.value)
-  write(K.palette, palette.value)
-  write(K.mode, mode.value)
-  apply()
-})
-
-watch(background, (v) => write(K.bg, v))
+watch([palette, mode], () => apply())
 
 export function useTheme() {
   onMounted(() => {
