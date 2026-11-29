@@ -22,7 +22,7 @@ const activeCatId = ref('')
 
 const dialog = ref(null)
 const form = ref({})
-const uploading = ref(false)
+const pendingIcon = ref(null) // { path, buffer, preview }
 
 const tint = (hex) => (hex ? { color: hex } : {})
 
@@ -39,6 +39,7 @@ const faviconFor = (url) => {
 
 const iconPreviewSrc = computed(() => {
   const v = String(form.value.icon || '').trim()
+  if (pendingIcon.value?.path === v) return pendingIcon.value.preview
   if (isAsset(v)) return v
   if (!v && dialog.value?.type === 'link') return faviconFor(form.value.url)
   return ''
@@ -86,6 +87,11 @@ async function load() {
 async function save() {
   saving.value = true
   try {
+    const files = data.value._pendingFiles || []
+    for (const file of files) {
+      await uploadBinaryFile(file.path, file.buffer, `chore: 上传图标 ${file.path.split('/').pop()}`)
+    }
+    if (files.length) data.value._pendingFiles = []
     await saveCategoriesToGitHub(data.value)
     flash('已提交到仓库，约 1 分钟后生效')
   } catch (e) {
@@ -130,6 +136,7 @@ function openEdit(type, item) {
 function closeDialog() {
   dialog.value = null
   form.value = {}
+  pendingIcon.value = null
 }
 
 function submitDialog() {
@@ -143,6 +150,11 @@ function submitDialog() {
   if (type === 'engine' && !String(f.url).includes('%s')) {
     flash('搜索地址里需要用 %s 代表搜索词')
     return
+  }
+  if (pendingIcon.value && form.value.icon === pendingIcon.value.path.replace(/^public\//, '')) {
+    data.value._pendingFiles = data.value._pendingFiles || []
+    data.value._pendingFiles.push({ path: pendingIcon.value.path, buffer: pendingIcon.value.buffer })
+    pendingIcon.value = null
   }
   if (mode === 'edit' && target) {
     Object.assign(target, f)
@@ -174,17 +186,16 @@ async function onIconFile(event) {
   const ext = (file.name.split('.').pop() || 'png').toLowerCase()
   const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg'].includes(ext) ? ext : 'png'
   const path = `public/sitelogo/${Date.now()}.${safeExt}`
-  uploading.value = true
-  try {
-    const buffer = await file.arrayBuffer()
-    await uploadBinaryFile(path, buffer, `chore: 上传图标 ${file.name}`)
-    form.value.icon = path.replace(/^public\//, '')
-    flash('图标已上传（记得点保存）')
-  } catch (e) {
-    flash(`上传失败：${e.message}`)
-  } finally {
-    uploading.value = false
-  }
+  const buffer = await file.arrayBuffer()
+  const preview = await new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.onerror = () => resolve('')
+    reader.readAsDataURL(file)
+  })
+  pendingIcon.value = { path, buffer, preview }
+  form.value.icon = path.replace(/^public\//, '')
+  flash('已选择图标，保存时才会上传')
 }
 
 function addCategory() {
@@ -458,9 +469,9 @@ onMounted(load)
               <i v-else>{{ iconPreviewText }}</i>
             </span>
             <input v-model="form.icon" placeholder="https://... 或 sitelogo/xxx.png，留空用 favicon" />
-            <label class="upload-btn" :class="{ disabled: uploading }">
-              {{ uploading ? '上传中' : '上传' }}
-              <input type="file" accept="image/*" :disabled="uploading" @change="onIconFile" />
+            <label class="upload-btn">
+              选择图片
+              <input type="file" accept="image/*" @change="onIconFile" />
             </label>
           </span>
         </label>
