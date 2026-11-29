@@ -476,7 +476,7 @@ onMounted(load)
 
       <!-- 系统设置 -->
       <section v-else class="settings">
-        <h3>站点信息</h3>
+        <div class="group"><h3>站点信息</h3>
         <div class="grid">
           <label>网站标题<input v-model="data.title" /></label>
           <label>页脚文字<input v-model="data.icp" /></label>
@@ -494,7 +494,8 @@ onMounted(load)
           </label>
         </div>
 
-        <h3>外观</h3>
+        </div>
+        <div class="group"><h3>外观</h3>
         <div class="grid">
           <label class="switch-row">
             <input
@@ -541,11 +542,13 @@ onMounted(load)
           </span>
         </label>
 
-        <h3>内容</h3>
+        </div>
+        <div class="group"><h3>内容</h3>
         <label class="textarea">
           关于页内容（纯文本，一行一段）
           <textarea v-model="data.about" rows="8" placeholder="写一段关于本站的介绍，会显示在 /about 页面" />
         </label>
+        </div>
       </section>
     </template>
 
@@ -800,18 +803,34 @@ onMounted(load)
   text-align: center;
 }
 .settings {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.settings .group {
   background: #fff;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 18px;
+  border-radius: 12px;
+  padding: 16px 18px 6px;
+  margin-bottom: 14px;
 }
-.settings h3 {
-  margin: 18px 0 10px;
+.settings .group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f1f5f9;
   font-size: 14px;
+  font-weight: 600;
   color: #111827;
 }
-.settings h3:first-child {
-  margin-top: 0;
+.settings .group h3::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: #2563eb;
 }
 .grid {
   display: grid;
@@ -940,8 +959,9 @@ textarea {
 .color-row .picker-btn {
   position: relative;
   overflow: hidden;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   cursor: pointer;
@@ -957,8 +977,9 @@ textarea {
   flex: 1;
 }
 .icon-row .icon-preview {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
   border-radius: 9px;
   border: 1px solid #d1d5db;
   background: #fff;
@@ -983,6 +1004,7 @@ textarea {
 .upload-btn {
   position: relative;
   overflow: hidden;
+  margin: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
