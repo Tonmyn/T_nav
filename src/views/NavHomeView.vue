@@ -65,7 +65,6 @@ function engineIcon(engine) {
 
 /* ───────── 搜索 ───────── */
 const query = ref('')
-const logoFailed = ref(false)
 const hitokoto = ref('')
 
 function submitSearch() {
@@ -206,13 +205,6 @@ onBeforeUnmount(() => {
 
     <header class="topbar">
       <div class="brand">
-        <img
-          v-if="!logoFailed"
-          class="brand-logo"
-          src="/logo.png"
-          alt=""
-          @error="logoFailed = true"
-        />
         <nav class="menu">
           <a
             v-for="item in menu"
@@ -273,7 +265,7 @@ onBeforeUnmount(() => {
         <ul class="grid">
           <li v-for="site in group.sites" :key="site.id">
             <a class="site" :href="site.url" target="_blank" rel="noopener" :title="site.description || site.name">
-              <SiteIcon :src="site.icon" :name="site.name" :size="34" />
+              <SiteIcon :src="site.icon" :name="site.name" :size="42" />
               <span class="site-name">{{ site.name }}</span>
             </a>
           </li>
@@ -327,16 +319,7 @@ onBeforeUnmount(() => {
 .brand {
   display: flex;
   align-items: center;
-  gap: 16px;
   min-width: 0;
-}
-.brand-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  object-fit: cover;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.12);
 }
 .menu {
   display: flex;

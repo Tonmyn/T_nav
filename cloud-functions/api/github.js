@@ -1,5 +1,24 @@
 const GITHUB_API_BASE = 'https://api.github.com'
 
+// 手写 UTF-8 → Base64：避免运行时 btoa 对多字节字符抛 InvalidCharacterError
+const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str)
+  let out = ''
+  for (let i = 0; i < bytes.length; i += 3) {
+    const b0 = bytes[i]
+    const b1 = i + 1 < bytes.length ? bytes[i + 1] : undefined
+    const b2 = i + 2 < bytes.length ? bytes[i + 2] : undefined
+    out += B64_CHARS[b0 >> 2]
+    out += B64_CHARS[((b0 & 3) << 4) | ((b1 ?? 0) >> 4)]
+    out += b1 === undefined ? '=' : B64_CHARS[((b1 & 15) << 2) | ((b2 ?? 0) >> 6)]
+    out += b2 === undefined ? '=' : B64_CHARS[b2 & 63]
+  }
+  return out
+}
+
+
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',

@@ -32,7 +32,7 @@ function onError() {
   background: var(--icon-bg);
   border: 1px solid var(--icon-border);
   box-shadow: var(--icon-shadow);
-  padding: 5px;
+  padding: 6px;
   flex: 0 0 auto;
 }
 img {
