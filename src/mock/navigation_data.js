@@ -49,7 +49,10 @@ export function normalizeNavJson(raw) {
     heroTitle: raw.heroTitle || raw.title || defaultMockData.title,
     icp: raw.footer || '',
     description: raw.description || '',
-    search: FALLBACK_SEARCH.includes(raw.search?.default) ? raw.search.default : 'bing',
+    search: (() => {
+      const value = typeof raw.search === 'string' ? raw.search : raw.search?.default
+      return FALLBACK_SEARCH.includes(value) ? value : 'bing'
+    })(),
     theme: raw.theme || { skin: 'glass', mode: 'auto', background: 'bing' },
     engines: (raw.engines || []).map((e, i) => ({
       ...e,

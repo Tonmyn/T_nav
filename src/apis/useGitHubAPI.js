@@ -113,6 +113,7 @@ export function useGitHubAPI() {
     const footer = data.icp ?? prev.footer
     if (footer) out.footer = footer
     out.theme = data.theme || prev.theme || { skin: 'glass', mode: 'auto', background: 'bing' }
+    if (data.search) out.search = data.search
     if (data.about || prev.about) out.about = data.about ?? prev.about
 
     const cleanEngine = (e) => {

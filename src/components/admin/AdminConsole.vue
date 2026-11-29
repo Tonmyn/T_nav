@@ -187,7 +187,7 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>颜色</th><th>链接数</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>链接数</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(cat, i) in categories" :key="cat.id">
@@ -196,7 +196,6 @@ onMounted(load)
                 <button :disabled="i === categories.length - 1" @click="move(categories, i, 1)">↓</button>
               </td>
               <td>{{ cat.name }}</td>
-              <td><span class="dot" :style="{ background: cat.color || 'transparent' }" />{{ cat.color || '—' }}</td>
               <td>{{ (cat.sites || []).length }}</td>
               <td>
                 <button class="badge" :class="cat.enabled === false ? 'off' : 'on'" @click="toggle(cat)">
@@ -233,7 +232,7 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>链接</th><th>颜色</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>链接</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(site, i) in links" :key="site.id">
@@ -243,7 +242,6 @@ onMounted(load)
               </td>
               <td>{{ site.name }}</td>
               <td class="url"><a :href="site.url" target="_blank" rel="noopener">{{ site.url }}</a></td>
-              <td><span class="dot" :style="{ background: site.color || 'transparent' }" />{{ site.color || '—' }}</td>
               <td>
                 <button class="badge" :class="site.enabled === false ? 'off' : 'on'" @click="toggle(site)">
                   {{ site.enabled === false ? '禁用' : '启用' }}
@@ -267,7 +265,7 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>搜索地址</th><th>颜色</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>搜索地址</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(engine, i) in engines" :key="engine.id">
@@ -277,7 +275,6 @@ onMounted(load)
               </td>
               <td>{{ engine.name }}</td>
               <td class="url">{{ engine.url }}</td>
-              <td><span class="dot" :style="{ background: engine.color || 'transparent' }" />{{ engine.color || '—' }}</td>
               <td>
                 <button class="badge" :class="engine.enabled === false ? 'off' : 'on'" @click="toggle(engine)">
                   {{ engine.enabled === false ? '禁用' : '启用' }}
@@ -300,7 +297,7 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>链接</th><th>颜色</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>链接</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(item, i) in menuItems" :key="`${item.name}-${i}`">
@@ -310,7 +307,6 @@ onMounted(load)
               </td>
               <td>{{ item.name }}</td>
               <td class="url">{{ item.url }}</td>
-              <td><span class="dot" :style="{ background: item.color || 'transparent' }" />{{ item.color || '—' }}</td>
               <td>
                 <button class="badge" :class="item.enabled === false ? 'off' : 'on'" @click="toggle(item)">
                   {{ item.enabled === false ? '禁用' : '启用' }}
@@ -378,9 +374,31 @@ onMounted(load)
           {{ dialog.type === 'engine' ? '搜索地址 *（用 %s 代表搜索词）' : '链接 *' }}
           <input v-model="form.url" />
         </label>
-        <label>名称颜色<input v-model="form.color" placeholder="#333 / 留空用默认" /></label>
-        <label>图标（URL 或 sitelogo/xxx.png，可留空）<input v-model="form.icon" /></label>
-        <label v-if="dialog.type === 'link'">说明 / 注释<textarea v-model="form.description" rows="3" /></label>
+        <label>
+          名称颜色
+          <span class="color-row">
+            <span class="swatch" :style="{ background: form.color || 'transparent' }" />
+            <input
+              type="color"
+              class="picker"
+              :value="form.color || '#333333'"
+              @input="form.color = $event.target.value"
+            />
+            <input v-model="form.color" class="hex" placeholder="#333333，留空用默认" />
+            <button v-if="form.color" class="btn sm" @click="form.color = ''">清除</button>
+          </span>
+        </label>
+
+        <label>
+          图标
+          <span class="icon-row">
+            <span class="icon-preview">
+              <img v-if="form.icon" :src="form.icon" alt="" @error="$event.target.style.visibility = 'hidden'" />
+              <i v-else>无</i>
+            </span>
+            <input v-model="form.icon" placeholder="https://... 或 sitelogo/xxx.png，留空用 favicon" />
+          </span>
+        </label>
         <label class="switch">
           <input type="checkbox" :checked="form.enabled !== false" @change="form.enabled = $event.target.checked" />
           启用
@@ -596,6 +614,57 @@ textarea {
 }
 .textarea {
   margin-top: 6px;
+}
+.color-row,
+.icon-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.color-row .swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background-image: linear-gradient(45deg, #f3f4f6 25%, transparent 25%),
+    linear-gradient(-45deg, #f3f4f6 25%, transparent 25%);
+  flex: 0 0 auto;
+}
+.color-row .picker {
+  width: 40px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.color-row .hex {
+  flex: 1;
+}
+.icon-row .icon-preview {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.icon-row .icon-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.icon-row .icon-preview i {
+  font-style: normal;
+  font-size: 11px;
+  color: #9ca3af;
+}
+.icon-row input {
+  flex: 1;
 }
 .switch {
   flex-direction: row;
