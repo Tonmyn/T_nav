@@ -4,11 +4,12 @@ import { computed, ref } from 'vue'
 const props = defineProps({
   src: { type: String, default: '' },
   name: { type: String, default: '' },
+  fallback: { type: String, default: '' },
   size: { type: Number, default: 28 },
 })
 
 const failed = ref(false)
-const letter = computed(() => (props.name || '?').trim().slice(0, 1).toUpperCase())
+const letter = computed(() => props.fallback || (props.name || '?').trim().slice(0, 1).toUpperCase())
 const showImg = computed(() => Boolean(props.src) && !failed.value)
 
 function onError() {

@@ -63,11 +63,6 @@ watch(activeEngineId, (v) => {
   }
 })
 
-function faviconFor(url) {
-  const host = hostOf(url)
-  return host ? `https://favicon.im/${host}?larger=true` : ''
-}
-
 function hostOf(url) {
   try {
     return new URL(String(url).replace('%s', '')).hostname
@@ -278,7 +273,7 @@ onBeforeUnmount(() => {
     <section class="cards">
       <article v-for="group in visibleCategories" :key="group.id" class="card">
         <h2 class="card-title" :style="group.color ? { color: group.color } : {}">
-          <span v-if="group.emoji || group.icon" class="group-icon">{{ group.emoji || group.icon }}</span>
+          <span class="group-icon">{{ group.emoji || (group.icon ? group.icon : "📁") }}</span>
           {{ group.name }}
         </h2>
         <ul class="grid">
@@ -290,7 +285,7 @@ onBeforeUnmount(() => {
               :rel="mockData.target === '_blank' ? 'noopener' : undefined"
               :title="site.description || site.name"
             >
-              <SiteIcon :src="site.icon || faviconFor(site.url)" :name="site.name" :size="42" />
+              <SiteIcon :src="site.icon" :name="site.name" fallback="🔗" :size="42" />
               <span class="site-name" :style="site.color ? { color: site.color } : {}">{{ site.name }}</span>
             </a>
           </li>

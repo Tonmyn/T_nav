@@ -169,8 +169,8 @@ function submitDialog() {
     data.value._pendingFiles.push({ path: pendingIcon.value.path, buffer: pendingIcon.value.buffer })
     pendingIcon.value = null
   }
-  if (['link', 'engine', 'menu'].includes(type) && !String(f.icon || '').trim()) {
-    flash('图标必填：可点「获取」自动抓取，或手动填地址/上传')
+  if (type === 'engine' && !String(f.icon || '').trim()) {
+    flash('搜索引擎的图标必填：可点「获取」或手动填地址/上传')
     return
   }
   if (mode === 'edit' && target) {
@@ -539,8 +539,7 @@ onMounted(load)
             </label>
           </span>
           <span v-if="fallbackIconUrl" class="icon-hint">
-            未设置图标，前台使用兜底：{{ fallbackIconUrl }}
-            <button type="button" class="btn sm" @click="form.icon = fallbackIconUrl">固定使用</button>
+            未设置图标，前台显示默认图标 🔗，可点「获取」自动填写。
           </span>
         </label>
         <label class="switch">
