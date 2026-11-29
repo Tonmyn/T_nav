@@ -65,6 +65,7 @@ function engineIcon(engine) {
 
 /* ───────── 搜索 ───────── */
 const query = ref('')
+const logoFailed = ref(false)
 
 function submitSearch() {
   const q = query.value.trim()
@@ -187,11 +188,26 @@ onBeforeUnmount(() => {
     <div class="bg-overlay" />
 
     <header class="topbar">
-      <nav class="menu">
-        <a v-for="item in menu" :key="item.name" :href="item.href" :target="item.href.startsWith('http') ? '_blank' : '_self'" rel="noopener">
-          {{ item.name }}
-        </a>
-      </nav>
+      <div class="brand">
+        <img
+          v-if="!logoFailed"
+          class="brand-logo"
+          src="/logo.png"
+          alt=""
+          @error="logoFailed = true"
+        />
+        <nav class="menu">
+          <a
+            v-for="item in menu"
+            :key="item.name"
+            :href="item.href"
+            :target="item.href.startsWith('http') ? '_blank' : '_self'"
+            rel="noopener"
+          >
+            {{ item.name }}
+          </a>
+        </nav>
+      </div>
       <div class="top-right">
         <div class="clock">
           <span class="date">{{ dateText }}</span>
@@ -288,6 +304,20 @@ onBeforeUnmount(() => {
   padding: 18px 28px 0;
   color: #fff;
   gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.12);
 }
 .menu {
   display: flex;
