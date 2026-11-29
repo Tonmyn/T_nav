@@ -712,8 +712,8 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 .site-icon {
-  width: 34px !important;
-  height: 34px !important;
+  width: 41px !important;
+  height: 41px !important;
 }
 @media (max-width: 1100px) {
   .grid {
