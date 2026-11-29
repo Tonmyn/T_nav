@@ -2,13 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useGitHubAPI } from '@/apis/useGitHubAPI'
 
-const {
-  loadCategoriesFromGitHub,
-  saveCategoriesToGitHub,
-  uploadBinaryFile,
-  getFileContent,
-  updateFileContent,
-} = useGitHubAPI()
+const { loadCategoriesFromGitHub, saveCategoriesToGitHub, uploadBinaryFile } = useGitHubAPI()
 
 const TABS = [
   { id: 'categories', name: '分类管理' },
@@ -29,8 +23,6 @@ const activeCatId = ref('')
 const dialog = ref(null)
 const form = ref({})
 const pendingIcon = ref(null)
-const lockedMeta = ref({ passwordHash: '', categories: [] })
-const newPassword = ref('')
 const metaLoading = ref(false) // { path, buffer, preview }
 
 const tint = (hex) => (hex ? { color: hex } : {})
@@ -95,33 +87,7 @@ async function load() {
       menu: d.menu || [],
       theme: d.theme || { skin: 'flat', mode: 'auto', background: 'bing' },
     }
-    let lockedCats = []
-    try {
-      const file = await getFileContent('data/locked.json', false, true)
-      if (file?.exists !== false && file?.content) {
-        const parsed = JSON.parse(file.content)
-        lockedMeta.value = {
-          passwordHash: parsed.passwordHash || '',
-          categories: parsed.categories || [],
-        }
-        lockedCats = (parsed.categories || []).map((cat, i) => ({
-          ...cat,
-          id: `locked-${i}`,
-          encrypted: true,
-          enabled: cat.enabled !== false,
-          sites: (cat.sites || []).map((site, j) => ({
-            ...site,
-            id: `locked-${i}-${j}`,
-            description: site.note || site.description || '',
-            enabled: site.enabled !== false,
-          })),
-        }))
-      }
-    } catch {
-      /* 没有加密分组时忽略 */
-    }
-    data.value.categories = [...(d.categories || []), ...lockedCats]
-    if (!activeCatId.value && data.value.categories.length) activeCatId.value = data.value.categories[0].id
+    if (!activeCatId.value && d.categories?.length) activeCatId.value = d.categories[0].id
   } catch (e) {
     error.value = e.message || '加载失败'
   } finally {
@@ -137,50 +103,7 @@ async function save() {
       await uploadBinaryFile(file.path, file.buffer, `chore: 上传图标 ${file.path.split('/').pop()}`)
     }
     if (files.length) data.value._pendingFiles = []
-
-    const allCats = data.value.categories || []
-    const publicCats = allCats.filter((cat) => !cat.encrypted)
-    const encryptedCats = allCats.filter((cat) => cat.encrypted)
-
-    const cleanLocked = encryptedCats.map((cat) => ({
-      name: cat.name || '',
-      ...(cat.emoji ? { emoji: cat.emoji } : {}),
-      ...(cat.icon ? { icon: cat.icon } : {}),
-      ...(cat.color ? { color: cat.color } : {}),
-      ...(cat.enabled === false ? { enabled: false } : {}),
-      sites: (cat.sites || []).map((site) => ({
-        name: site.name || '',
-        url: site.url || '',
-        ...(site.icon ? { icon: site.icon } : {}),
-        ...(site.color ? { color: site.color } : {}),
-        ...(site.enabled === false ? { enabled: false } : {}),
-        ...(site.description ? { note: site.description } : {}),
-      })),
-    }))
-
-    let passwordHash = lockedMeta.value.passwordHash
-    if (newPassword.value.trim()) {
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(newPassword.value.trim()))
-      passwordHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('')
-    }
-
-    const currentLocked = await getFileContent('data/locked.json', false, true)
-    const lockedSha = currentLocked?.exists === false ? undefined : currentLocked?.sha
-    const needLockedWrite =
-      encryptedCats.length > 0 || Boolean(newPassword.value.trim()) || currentLocked?.exists === false
-    if (needLockedWrite) {
-      const lockedJson = JSON.stringify({ passwordHash, categories: cleanLocked }, null, 2) + '\n'
-      await updateFileContent(
-        'data/locked.json',
-        lockedJson,
-        `chore: 更新加密分组 - ${new Date().toLocaleString('zh-CN')}`,
-        lockedSha,
-      )
-    }
-    lockedMeta.value = { passwordHash, categories: cleanLocked }
-    newPassword.value = ''
-
-    await saveCategoriesToGitHub({ ...data.value, categories: publicCats })
+    await saveCategoriesToGitHub(data.value)
     flash('已提交到仓库，约 1 分钟后生效')
   } catch (e) {
     error.value = e.message || '保存失败'
@@ -360,7 +283,7 @@ onMounted(load)
         </div>
         <table class="table">
           <thead>
-            <tr><th>排序</th><th>名称</th><th>类型</th><th>链接数</th><th>启用</th><th>操作</th></tr>
+            <tr><th>排序</th><th>名称</th><th>链接数</th><th>启用</th><th>操作</th></tr>
           </thead>
           <tbody>
             <tr v-for="(cat, i) in categories" :key="cat.id">
@@ -369,11 +292,6 @@ onMounted(load)
                 <button :disabled="i === categories.length - 1" @click="move(categories, i, 1)">↓</button>
               </td>
               <td>{{ cat.name }}</td>
-              <td>
-                <span class="badge" :class="cat.encrypted ? 'lock' : 'on'">
-                  {{ cat.encrypted ? '加密' : '公开' }}
-                </span>
-              </td>
               <td>{{ (cat.sites || []).length }}</td>
               <td>
                 <button class="badge" :class="cat.enabled === false ? 'off' : 'on'" @click="toggle(cat)">
@@ -399,7 +317,7 @@ onMounted(load)
             :class="{ active: currentCategory && cat.id === currentCategory.id }"
             @click="activeCatId = cat.id"
           >
-            {{ cat.encrypted ? '🔒 ' : '' }}{{ cat.name }}
+            {{ cat.name }}
           </button>
         </div>
         <div class="head">
@@ -623,10 +541,6 @@ onMounted(load)
           <span v-if="fallbackIconUrl" class="icon-hint">
             未设置图标，前台显示默认图标 🔗，可点「获取」自动填写。
           </span>
-        </label>
-        <label v-if="dialog.type === 'category'" class="switch">
-          <input type="checkbox" :checked="form.encrypted === true" @change="form.encrypted = $event.target.checked" />
-          加密分组（需查看密码才能在首页显示）
         </label>
         <label class="switch">
           <input type="checkbox" :checked="form.enabled !== false" @change="form.enabled = $event.target.checked" />
