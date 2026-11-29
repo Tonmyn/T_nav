@@ -1,11 +1,25 @@
 {
   "_说明": "图标/标题/注释/链接地址都在这里改；保存后提交到 GitHub 即自动部署。字段说明见同目录 README.md。",
   "version": 1,
+  "menu": [
+    {
+      "name": "管理",
+      "url": "/admin"
+    },
+    {
+      "name": "Github",
+      "url": "https://github.com/Tonmyn/T_nav"
+    },
+    {
+      "name": "关于本站",
+      "url": "/about"
+    }
+  ],
   "title": "Tonmyn 的导航页",
   "description": "我总是爱蹲下来看地上时光的痕迹，像一行一行蚂蚁穿越我的记忆。",
   "footer": "Copyright ©2026 Tonmyn",
   "theme": {
-    "skin": "glass",
+    "skin": "flat",
     "mode": "auto",
     "background": "bing"
   },

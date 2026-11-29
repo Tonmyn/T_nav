@@ -48,6 +48,7 @@ export function normalizeNavJson(raw) {
     search: FALLBACK_SEARCH.includes(raw.search?.default) ? raw.search.default : 'bing',
     theme: raw.theme || { skin: 'glass', mode: 'auto', background: 'bing' },
     engines: raw.engines || [],
+    menu: Array.isArray(raw.menu) ? raw.menu : [],
     categories,
     _source: 'nav.json',
     _raw: raw,

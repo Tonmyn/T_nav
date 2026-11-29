@@ -4,18 +4,21 @@ import { useNavigation } from '@/apis/useNavigation'
 import { mockData } from '@/mock/navigation_data'
 import { useTheme } from '@/composables/useTheme'
 import { loadBingBackground } from '@/composables/useBingBackground'
-import ThemePanel from '@/components/ThemePanel.vue'
 import SiteIcon from '@/components/SiteIcon.vue'
 
 const { categories, title, icpNumber, loading, fetchCategories } = useNavigation()
 const { background, isDark } = useTheme()
 
-/* ───────── 站内链接 ───────── */
-const menu = [
-  { name: '管理', href: '/admin' },
-  { name: 'Github', href: 'https://github.com/' },
-  { name: '关于本站', href: '/about' },
+/* ───────── 站内链接（可在 data/nav.json 的 menu 里改） ───────── */
+const FALLBACK_MENU = [
+  { name: '管理', url: '/admin' },
+  { name: 'Github', url: 'https://github.com/Tonmyn/T_nav' },
+  { name: '关于本站', url: '/about' },
 ]
+const menu = computed(() => {
+  const list = Array.isArray(mockData.menu) && mockData.menu.length ? mockData.menu : FALLBACK_MENU
+  return list.filter((item) => item?.name && item?.url)
+})
 
 /* ───────── 搜索引擎 ───────── */
 const FALLBACK_ENGINES = [
@@ -209,8 +212,8 @@ onBeforeUnmount(() => {
           <a
             v-for="item in menu"
             :key="item.name"
-            :href="item.href"
-            :target="item.href.startsWith('http') ? '_blank' : '_self'"
+            :href="item.url"
+            :target="String(item.url).startsWith('http') ? '_blank' : '_self'"
             rel="noopener"
           >
             {{ item.name }}
@@ -222,7 +225,6 @@ onBeforeUnmount(() => {
           <span class="date">{{ dateText }}</span>
           <span class="time">{{ clockText }}</span>
         </div>
-        <ThemePanel />
       </div>
     </header>
 
@@ -325,6 +327,7 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 20px;
   font-size: 14px;
+  font-weight: 500;
 }
 .menu a {
   color: rgba(255, 255, 255, 0.92);
@@ -349,11 +352,12 @@ onBeforeUnmount(() => {
 }
 .clock .date {
   font-size: 13px;
-  opacity: 0.9;
+  font-weight: 500;
+  opacity: 0.92;
 }
 .clock .time {
   font-size: 28px;
-  font-weight: 300;
+  font-weight: 500;
   letter-spacing: 0.06em;
 }
 
@@ -383,7 +387,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin: 26px 0 14px;
+  margin: 26px 0 22px;
   max-width: min(1000px, 96vw);
 }
 .engine {
@@ -507,7 +511,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--text);
+  color: var(--text-soft);
 }
 
 .footer {

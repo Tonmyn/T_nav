@@ -57,6 +57,21 @@
 
 访客在页面上切过的皮肤会记在他自己的浏览器里，不影响这个文件。
 
+### `menu`（顶部导航）
+
+| 字段 | 说明 |
+| --- | --- |
+| `name` | 显示文字 |
+| `url` | 链接；站内路径写 `/admin`，站外写完整 `https://` |
+
+```json
+"menu": [
+  { "name": "管理", "url": "/admin" },
+  { "name": "Github", "url": "https://github.com/Tonmyn/T_nav" },
+  { "name": "关于本站", "url": "/about" }
+]
+```
+
 ### `engines`（搜索引擎）
 
 | 字段 | 说明 |
