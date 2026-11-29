@@ -60,7 +60,7 @@ public/sitelogo/   # 本地图标
 ├── src/
 │   ├── views/                   # 首页、管理后台
 │   ├── components/              # 后台编辑器组件
-│   ├── skins/                  # 配色皮肤：每款一个目录（base.css + <皮肤>/skin.css）
+│   ├── skins/                  # 皮肤：每个文件夹一套（skin.json + Layout.vue + palettes/）
 │   ├── mock/navigation_data.js  # 读取 nav.json 并补全内部字段
 │   └── apis/useGitHubAPI.js     # 后台读写仓库内的 nav.json
 ├── functions/                   # 边缘函数（GitHub 代理）

@@ -1,0 +1,11 @@
+/* 紧凑皮肤配色：compact */
+:root[data-skin='compact'][data-palette='compact'] {
+  --site-text: #2f3542;
+  --radius: 10px;
+  --blur: 0px;
+  --card-bg: #ffffff;
+  --card-border: #e6e9ef;
+  --shadow: none;
+  --pill-bg: #ffffff;
+  --overlay: linear-gradient(180deg, rgba(8, 12, 22, 0.42), rgba(8, 12, 22, 0.28));
+}

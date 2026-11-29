@@ -1,5 +1,6 @@
-/* 皮肤：glass */
-:root[data-skin='glass'] {
+/* 默认皮肤配色：glass */
+:root[data-skin='default'][data-palette='glass'] {
+  --site-text: #333333;
   --radius: 18px;
   --blur: 14px;
   --card-bg: rgba(255, 255, 255, 0.82);

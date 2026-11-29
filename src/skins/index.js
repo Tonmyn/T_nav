@@ -1,13 +1,18 @@
-// 皮肤注册表：每款皮肤一个目录（base.css 提供默认令牌）
+// 皮肤注册表：src/skins/<皮肤>/{skin.json, Layout.vue, palettes/*.css}
 import './base.css'
-import './glass/skin.css'
-import './flat/skin.css'
-import './ink/skin.css'
-import './paper/skin.css'
 
-export const SKINS = [
-  { id: 'glass', name: '玻璃', desc: '半透明卡片 + 背景毛玻璃' },
-  { id: 'flat', name: '极简', desc: '纯白卡片、细边框、无阴影' },
-  { id: 'ink', name: '暗夜', desc: '深色底，夜里看不刺眼' },
-  { id: 'paper', name: '纸墨', desc: '米色底、低饱和、护眼' },
-]
+// 每套皮肤的配色样式随皮肤一起打包（eager，避免首屏样式闪动）
+import.meta.glob('./*/palettes/*.css', { eager: true })
+
+import { SKIN_LIST, PALETTE_LIST } from './manifests'
+
+const layouts = import.meta.glob('./*/Layout.vue', { eager: true })
+
+export const SKINS = SKIN_LIST.map((meta) => {
+  const layout = layouts[`./${meta.dir}/Layout.vue`]
+  return layout ? { ...meta, component: layout.default } : null
+}).filter(Boolean)
+
+export const DEFAULT_SKIN = SKINS.find((s) => s.id === 'default') || SKINS[0]
+
+export const PALETTES = PALETTE_LIST

@@ -1,0 +1,28 @@
+{
+  "id": "default",
+  "name": "默认",
+  "version": "1.0.0",
+  "author": "T-Nav",
+  "description": "壁纸背景、居中大标题、引擎药丸与大搜索框、分类卡片网格",
+  "preview": "",
+  "supportsMode": true,
+  "defaultPalette": "flat",
+  "palettes": [
+    {
+      "id": "flat",
+      "name": "极简"
+    },
+    {
+      "id": "glass",
+      "name": "玻璃"
+    },
+    {
+      "id": "ink",
+      "name": "暗夜"
+    },
+    {
+      "id": "paper",
+      "name": "纸墨"
+    }
+  ]
+}

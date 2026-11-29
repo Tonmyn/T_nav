@@ -112,7 +112,7 @@ export function useGitHubAPI() {
     if (description) out.description = description
     const footer = data.icp ?? prev.footer
     if (footer) out.footer = footer
-    out.theme = data.theme || prev.theme || { skin: 'glass', mode: 'auto', background: 'bing' }
+    out.theme = data.theme || prev.theme || { skin: 'default', palette: 'flat', mode: 'auto', background: 'bing' }
     if (data.search) out.search = data.search
     if (data.logo) out.logo = data.logo
     if (data.hitokoto === false) out.hitokoto = false

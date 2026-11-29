@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { SKIN_LIST } from '@/skins/manifests'
 import { useGitHubAPI } from '@/apis/useGitHubAPI'
 
 const {
@@ -83,6 +84,23 @@ const engines = computed(() => data.value?.engines || [])
 const menuItems = computed(() => data.value?.menu || [])
 
 const engineOptions = computed(() => engines.value.map((e) => ({ value: e.id, label: e.name })))
+
+const currentSkinMeta = computed(
+  () => SKIN_LIST.find((s) => s.id === data.value?.theme?.skin) || SKIN_LIST[0] || {},
+)
+const skinPalettes = computed(() => currentSkinMeta.value.palettes || [])
+const skinSupportsMode = computed(() => currentSkinMeta.value.supportsMode !== false)
+
+watch(
+  () => data.value?.theme?.skin,
+  () => {
+    const meta = currentSkinMeta.value
+    const list = meta.palettes || []
+    if (!list.some((p) => p.id === data.value.theme.palette)) {
+      data.value.theme.palette = meta.defaultPalette || list[0]?.id || ''
+    }
+  },
+)
 
 function flash(text) {
   toast.value = text
@@ -497,24 +515,20 @@ onMounted(load)
         </div>
         <div class="group"><h3>外观</h3>
         <div class="grid">
-          <label class="switch-row">
-            <input
-              type="checkbox"
-              :checked="data.hitokoto !== false"
-              @change="data.hitokoto = $event.target.checked"
-            />
-            显示随机一言（副标题取自 public/quotes.txt）
-          </label>
-          <label>配色
+          <label>皮肤（src/skins 下的文件夹）
             <select v-model="data.theme.skin">
-              <option value="flat">极简</option>
-              <option value="glass">玻璃</option>
-              <option value="ink">暗夜</option>
-              <option value="paper">纸墨</option>
+              <option v-for="s in SKIN_LIST" :key="s.id" :value="s.id">{{ s.name }}</option>
             </select>
           </label>
-          <label>明暗
-            <select v-model="data.theme.mode">
+          <label>
+            配色{{ skinPalettes.length > 1 ? '' : '（该皮肤仅一种）' }}
+            <select v-model="data.theme.palette" :disabled="skinPalettes.length <= 1">
+              <option v-for="p in skinPalettes" :key="p.id" :value="p.id">{{ p.name }}</option>
+            </select>
+          </label>
+          <label>
+            明暗{{ skinSupportsMode ? '' : '（该皮肤不支持）' }}
+            <select v-model="data.theme.mode" :disabled="!skinSupportsMode">
               <option value="auto">跟随系统</option>
               <option value="light">浅色</option>
               <option value="dark">深色</option>
@@ -525,6 +539,14 @@ onMounted(load)
               <option value="bing">Bing 每日</option>
               <option value="none">纯色</option>
             </select>
+          </label>
+          <label class="switch-row">
+            <input
+              type="checkbox"
+              :checked="data.hitokoto !== false"
+              @change="data.hitokoto = $event.target.checked"
+            />
+            显示随机一言（副标题取自 public/quotes.txt）
           </label>
         </div>
 
@@ -635,6 +657,7 @@ onMounted(load)
 
 <style scoped>
 .console {
+  color-scheme: light;
   width: min(1240px, 96vw);
   margin: 0 auto;
   padding: 18px 0 48px;
@@ -655,6 +678,7 @@ onMounted(load)
   flex-wrap: wrap;
 }
 .tab {
+  color: #1f2937;
   padding: 8px 14px;
   border-radius: 8px;
   border: 1px solid #e5e7eb;
@@ -1035,7 +1059,8 @@ textarea {
   gap: 8px;
 }
 .switch-row {
-  align-self: end;
+  grid-column: 1 / -1;
+  align-self: center;
   min-height: 38px;
 }
 .state {

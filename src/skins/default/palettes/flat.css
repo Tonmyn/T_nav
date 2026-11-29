@@ -1,5 +1,5 @@
-/* 皮肤：flat */
-:root[data-skin='flat'] {
+/* 默认皮肤配色：flat */
+:root[data-skin='default'][data-palette='flat'] {
   --radius: 10px;
   --blur: 0px;
   --card-bg: #ffffff;

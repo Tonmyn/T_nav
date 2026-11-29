@@ -80,6 +80,7 @@ function logout() {
 
 <style scoped>
 .admin {
+  color-scheme: light;
   min-height: 100vh;
   background: #f4f6fa;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;

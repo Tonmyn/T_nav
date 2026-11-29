@@ -1,5 +1,6 @@
-/* 皮肤：paper */
-:root[data-skin='paper'] {
+/* 默认皮肤配色：paper */
+:root[data-skin='default'][data-palette='paper'] {
+  --site-text: #3d3a33;
   --radius: 6px;
   --blur: 0px;
   --text: #2f2a24;

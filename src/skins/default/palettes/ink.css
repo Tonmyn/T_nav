@@ -1,5 +1,5 @@
-/* 皮肤：ink */
-:root[data-skin='ink'] {
+/* 默认皮肤配色：ink */
+:root[data-skin='default'][data-palette='ink'] {
   --radius: 14px;
   --blur: 10px;
   --text: #e8eef6;

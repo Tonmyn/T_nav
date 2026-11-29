@@ -1,0 +1,16 @@
+{
+  "id": "compact",
+  "name": "紧凑",
+  "version": "1.0.0",
+  "author": "T-Nav",
+  "description": "引擎只显示圆形图标，卡片更紧凑，仅一种配色且不提供明暗切换",
+  "preview": "",
+  "supportsMode": false,
+  "defaultPalette": "compact",
+  "palettes": [
+    {
+      "id": "compact",
+      "name": "紧凑"
+    }
+  ]
+}

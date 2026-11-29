@@ -55,7 +55,12 @@ export function normalizeNavJson(raw) {
       const value = typeof raw.search === 'string' ? raw.search : raw.search?.default
       return FALLBACK_SEARCH.includes(value) ? value : 'bing'
     })(),
-    theme: raw.theme || { skin: 'glass', mode: 'auto', background: 'bing' },
+    theme: {
+      skin: raw.theme?.skin || 'default',
+      palette: raw.theme?.palette || (['flat', 'glass', 'ink', 'paper'].includes(raw.theme?.skin) ? raw.theme.skin : 'flat'),
+      mode: raw.theme?.mode || 'auto',
+      background: raw.theme?.background || 'bing',
+    },
     engines: (raw.engines || []).map((e, i) => ({
       ...e,
       id: e.id || `engine-${i + 1}`,

@@ -10,10 +10,15 @@
       // 首屏前应用主题，避免切换时闪一下
       (function () {
         var d = document.documentElement
-        var skin = localStorage.getItem('tnav.skin') || 'flat'
+        var paletteIds = ['flat', 'glass', 'ink', 'paper']
+        var skin = localStorage.getItem('tnav.skin') || 'default'
+        var palette = localStorage.getItem('tnav.palette') || ''
+        if (paletteIds.indexOf(skin) >= 0) { palette = skin; skin = 'default' }
+        if (paletteIds.indexOf(palette) < 0) palette = 'flat'
         var mode = localStorage.getItem('tnav.mode') || 'auto'
         var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
         d.dataset.skin = skin
+        d.dataset.palette = palette
         d.dataset.mode = dark ? 'dark' : 'light'
         d.style.colorScheme = dark ? 'dark' : 'light'
       })()

@@ -8,6 +8,7 @@
   --text: #1b1f26;
   --text-muted: #5c6673;
   --text-soft: #3d4653;
+  --site-text: #333333;
   --text-invert: #ffffff;
 
   --card-bg: rgba(255, 255, 255, 0.86);
@@ -39,6 +40,7 @@
   --text: #e8eef6;
   --text-muted: #a4b1c2;
   --text-soft: #b9c4d2;
+  --site-text: #e5e7eb;
   --card-bg: rgba(20, 26, 36, 0.8);
   --card-border: rgba(255, 255, 255, 0.08);
   --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
@@ -56,7 +58,7 @@
 }
 
 /* 深色 + 纸墨：偏暖 */
-:root[data-mode='dark'][data-skin='paper'] {
+:root[data-skin='default'][data-mode='dark'][data-palette='paper'] {
   --card-bg: #241f19;
   --card-border: #3a332a;
   --search-bg: #2a241c;
