@@ -518,7 +518,10 @@ onMounted(load)
               </select>
             </label>
             <label class="switch-row">
-              <span>显示随机一言</span>
+              <span>
+                显示随机一言
+                <small class="hint">副标题取自 public/quotes.txt</small>
+              </span>
               <input
                 type="checkbox"
                 :checked="data.hitokoto !== false"
@@ -573,7 +576,7 @@ onMounted(load)
               </span>
             </label>
 
-            <div class="grid">
+            <div class="grid two">
               <label>网站标题<input v-model="data.title" /></label>
               <label>备案号<input v-model="data.beian" placeholder="例如 京ICP备00000000号" /></label>
             </div>
@@ -893,6 +896,9 @@ onMounted(load)
 .settings .grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.settings .grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 @media (max-width: 900px) {
   .settings .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -923,6 +929,8 @@ textarea {
   background: #fff;
   resize: vertical;
   max-width: 100%;
+}
+textarea {
   min-height: 60px;
 }
 .textarea {
@@ -1110,6 +1118,12 @@ textarea {
   gap: 12px;
   min-height: 38px;
   margin-bottom: 12px;
+}
+.switch-row .hint {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
 }
 .switch-row input[type='checkbox'] {
   width: 16px;
