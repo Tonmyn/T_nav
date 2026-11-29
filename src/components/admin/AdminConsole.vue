@@ -331,7 +331,7 @@ onMounted(load)
               :checked="data.hitokoto !== false"
               @change="data.hitokoto = $event.target.checked"
             />
-            显示随机一言（副标题取自 public/date.dat）
+            显示随机一言（副标题取自 public/quotes.txt）
           </label>
           <label>链接跳转方式
             <select v-model="data.target">

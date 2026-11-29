@@ -174,7 +174,7 @@ async function handleUnlock() {
 async function loadHitokoto() {
   if (!mockData.hitokoto) return
   try {
-    const res = await fetch(`/date.dat?t=${Date.now()}`, { cache: 'no-store' })
+    const res = await fetch(`/quotes.txt?t=${Date.now()}`, { cache: 'no-store' })
     if (!res.ok) return
     const text = await res.text()
     const lines = text
