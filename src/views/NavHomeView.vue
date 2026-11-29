@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
   height: 34px;
   border-radius: 9px;
   object-fit: cover;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.22);
   background: rgba(255, 255, 255, 0.12);
 }
 .menu {
