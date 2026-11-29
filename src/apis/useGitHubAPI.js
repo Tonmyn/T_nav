@@ -113,14 +113,37 @@ export function useGitHubAPI() {
     const footer = data.icp ?? prev.footer
     if (footer) out.footer = footer
     out.theme = data.theme || prev.theme || { skin: 'glass', mode: 'auto', background: 'bing' }
+    if (data.about || prev.about) out.about = data.about ?? prev.about
+
+    const cleanEngine = (e) => {
+      const item = { id: e.id, name: e.name, url: e.url }
+      if (e.icon) item.icon = e.icon
+      if (e.color) item.color = e.color
+      if (e.enabled === false) item.enabled = false
+      return item
+    }
+    const cleanMenu = (m) => {
+      const item = { name: m.name, url: m.url }
+      if (m.icon) item.icon = m.icon
+      if (m.color) item.color = m.color
+      if (m.enabled === false) item.enabled = false
+      return item
+    }
+
     const engines = data.engines || prev.engines
-    if (engines?.length) out.engines = engines
+    if (engines?.length) out.engines = engines.map(cleanEngine)
+    const menu = data.menu || prev.menu
+    if (menu?.length) out.menu = menu.map(cleanMenu)
     out.categories = (data.categories || []).map((cat) => ({
       name: cat.name || '',
       icon: cat.icon || '',
+      ...(cat.color ? { color: cat.color } : {}),
+      ...(cat.enabled === false ? { enabled: false } : {}),
       sites: (cat.sites || []).map((site) => {
         const item = { name: site.name || '', url: site.url || '' }
         if (site.icon) item.icon = site.icon
+        if (site.color) item.color = site.color
+        if (site.enabled === false) item.enabled = false
         item.note = site.description || ''
         return item
       }),

@@ -3,6 +3,10 @@ import { onMounted, ref } from 'vue'
 import { mockData } from '@/mock/navigation_data'
 
 const theme = ref({})
+const aboutLines = (mockData.about || '')
+  .split('\n')
+  .map((line) => line.trim())
+  .filter(Boolean)
 onMounted(() => {
   document.title = `关于 · ${mockData.title || 'T-Nav'}`
   theme.value = mockData.theme || {}
@@ -14,7 +18,10 @@ onMounted(() => {
     <div class="card">
       <h1>关于</h1>
       <p>{{ mockData.title || 'T-Nav' }}</p>
-      <p class="muted">{{ mockData.description }}</p>
+      <template v-if="mockData.about">
+        <p v-for="(line, i) in aboutLines" :key="i" class="muted">{{ line }}</p>
+      </template>
+      <p v-else class="muted">{{ mockData.description }}</p>
 
       <h2>技术栈</h2>
       <ul>

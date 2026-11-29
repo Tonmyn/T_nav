@@ -17,8 +17,16 @@ const FALLBACK_MENU = [
 ]
 const menu = computed(() => {
   const list = Array.isArray(mockData.menu) && mockData.menu.length ? mockData.menu : FALLBACK_MENU
-  return list.filter((item) => item?.name && item?.url)
+  return list.filter((item) => item?.name && item?.url && item.enabled !== false)
 })
+
+/* 分类 / 链接：过滤禁用项，空分类不渲染 */
+const visibleCategories = computed(() =>
+  (categories.value || [])
+    .filter((cat) => cat.enabled !== false)
+    .map((cat) => ({ ...cat, sites: (cat.sites || []).filter((site) => site.enabled !== false) }))
+    .filter((cat) => cat.sites.length > 0),
+)
 
 /* ───────── 搜索引擎 ───────── */
 const FALLBACK_ENGINES = [
@@ -27,7 +35,10 @@ const FALLBACK_ENGINES = [
   { id: 'google', name: '谷歌搜索', url: 'https://www.google.com/search?q=%s' },
 ]
 
-const engines = (mockData.engines?.length ? mockData.engines : FALLBACK_ENGINES).filter((e) => e?.url)
+const engines = computed(() =>
+  (mockData.engines?.length ? mockData.engines : FALLBACK_ENGINES)
+    .filter((e) => e?.url && e.enabled !== false),
+)
 
 const engineKey = 'tnav.engine'
 const activeEngineId = ref(
@@ -41,7 +52,7 @@ const activeEngineId = ref(
 )
 
 const activeEngine = computed(
-  () => engines.find((e) => e.id === activeEngineId.value) || engines[0] || FALLBACK_ENGINES[1],
+  () => engines.value.find((e) => e.id === activeEngineId.value) || engines.value[0] || FALLBACK_ENGINES[1],
 )
 
 watch(activeEngineId, (v) => {
@@ -243,7 +254,7 @@ onBeforeUnmount(() => {
           @click="activeEngineId = engine.id"
         >
           <img v-if="engineIcon(engine)" :src="engineIcon(engine)" alt="" loading="lazy" @error="$event.target.style.display = 'none'" />
-          <span>{{ engine.name }}</span>
+          <span :style="engine.color ? { color: engine.color } : {}">{{ engine.name }}</span>
         </button>
       </div>
 
@@ -259,8 +270,8 @@ onBeforeUnmount(() => {
     </main>
 
     <section class="cards">
-      <article v-for="group in categories" :key="group.id" class="card">
-        <h2 class="card-title">
+      <article v-for="group in visibleCategories" :key="group.id" class="card">
+        <h2 class="card-title" :style="group.color ? { color: group.color } : {}">
           <span v-if="group.icon" class="group-icon">{{ group.icon }}</span>
           {{ group.name }}
         </h2>
@@ -268,7 +279,7 @@ onBeforeUnmount(() => {
           <li v-for="site in group.sites" :key="site.id">
             <a class="site" :href="site.url" target="_blank" rel="noopener" :title="site.description || site.name">
               <SiteIcon :src="site.icon" :name="site.name" :size="42" />
-              <span class="site-name">{{ site.name }}</span>
+              <span class="site-name" :style="site.color ? { color: site.color } : {}">{{ site.name }}</span>
             </a>
           </li>
         </ul>
