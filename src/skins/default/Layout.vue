@@ -377,12 +377,13 @@ onBeforeUnmount(() => {
 .menu {
   display: flex;
   gap: 20px;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 700;
 }
 .menu a {
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  font-weight: inherit;
+  color: #ffffff;
+  text-shadow: 0 1px 1px #000, 0 0 1px #000;
   transition: opacity 0.15s ease;
 }
 .menu a:hover {
@@ -402,14 +403,15 @@ onBeforeUnmount(() => {
   line-height: 1.25;
 }
 .clock .date {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   opacity: 0.92;
 }
 .clock .time {
   font-size: 28px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
 
 .hero {
@@ -424,13 +426,14 @@ onBeforeUnmount(() => {
   font-size: clamp(26px, 4.4vw, 40px);
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.7), 0 2px 18px rgba(0, 0, 0, 0.45);
 }
 .hero-sub {
   margin: 10px 0 0;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 13px;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
 }
 
 .engines {
@@ -450,7 +453,8 @@ onBeforeUnmount(() => {
   border: 1px solid var(--card-border);
   background: var(--pill-bg);
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 13.5px;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(8px);
@@ -557,7 +561,8 @@ onBeforeUnmount(() => {
   transform: translateY(-1px);
 }
 .site-name {
-  font-size: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
