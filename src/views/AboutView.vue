@@ -23,6 +23,14 @@ onMounted(() => {
         <li>数据：仓库内 <code>data/nav.json</code></li>
       </ul>
 
+      <h2>仓库</h2>
+      <ul>
+        <li>
+          <a href="https://github.com/Tonmyn/T_nav" target="_blank" rel="noopener">github.com/Tonmyn/T_nav</a>
+          —— 可 Fork 后按自己的数据部署
+        </li>
+      </ul>
+
       <h2>来源</h2>
       <ul>
         <li>基于 <a href="https://github.com/maodeyu180/mao_nav" target="_blank" rel="noopener">mao_nav</a>（MIT）改造</li>
