@@ -54,7 +54,7 @@
       "id": "google",
       "name": "谷歌搜索",
       "url": "https://www.google.com/search?q=%s",
-      "icon": "sitelogo/fv_www_google_com.png"
+      "icon": "sitelogo/brand_google.svg"
     },
     {
       "id": "fanyi",
@@ -116,7 +116,7 @@
         {
           "name": "互传",
           "url": "https://es.vivo.com/",
-          "icon": "sitelogo/fv_es_vivo_com.png",
+          "icon": "sitelogo/brand_vivo.svg",
           "note": ""
         },
         {
@@ -475,7 +475,7 @@
         {
           "name": "谷歌翻译",
           "url": "https://translate.google.cn/?hl=zh-CN",
-          "icon": "sitelogo/fv_translate_google_cn.png",
+          "icon": "sitelogo/brand_googletranslate.svg",
           "note": ""
         },
         {
@@ -662,7 +662,7 @@
         {
           "name": "华为云",
           "url": "https://console.huaweicloud.com/console/?region=cn-north-1#/home",
-          "icon": "sitelogo/fv_console_huaweicloud_com.png",
+          "icon": "sitelogo/brand_huawei.svg",
           "note": ""
         },
         {
