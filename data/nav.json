@@ -11,8 +11,6 @@
     "background": "bing"
   },
   "search": "baidu",
-  "seoDescription": "Tonmyn的导航页，采用T_nav驱动，致力于简洁高效无广告的上网导航和搜索入口，沉淀最具价值链接，全站无商业推广，简约而不简单。",
-  "seoKeywords": "Tonmyn导航页,百度搜索,哔哩哔哩搜索,知乎搜索,Tonmyn导航,Tonmyn,网站导航,上网导航",
   "heroTitle": "上网，从这里开始！",
   "about": "这是一个个人网址导航站，用于整理日常访问的站点与工具。\n页面数据保存在仓库内的 data/nav.json，可直接编辑或通过后台维护。",
   "engines": [
@@ -167,7 +165,7 @@
         {
           "name": "Gmail",
           "url": "https://mail.google.com/",
-          "icon": "sitelogo/fv_mail_google_com.png",
+          "icon": "sitelogo/fv_mail_google_com.ico",
           "note": ""
         },
         {
@@ -598,7 +596,7 @@
         {
           "name": "码云Gitee",
           "url": "https://gitee.com/",
-          "icon": "sitelogo/fv_gitee_com.png",
+          "icon": "sitelogo/fv_gitee_com.ico",
           "note": ""
         },
         {
@@ -610,7 +608,7 @@
         {
           "name": "CSDN",
           "url": "https://www.csdn.net/",
-          "icon": "sitelogo/fv_www_csdn_net.png",
+          "icon": "sitelogo/fv_www_csdn_net.ico",
           "note": ""
         },
         {
@@ -701,7 +699,7 @@
         {
           "name": "Office模板",
           "url": "https://www.officeplus.cn/",
-          "icon": "sitelogo/fv_www_officeplus_cn.png",
+          "icon": "sitelogo/fv_www_officeplus_cn.ico",
           "note": ""
         },
         {
@@ -719,7 +717,7 @@
         {
           "name": "千库网",
           "url": "https://588ku.com/",
-          "icon": "sitelogo/fv_588ku_com.png",
+          "icon": "sitelogo/fv_588ku_com.ico",
           "note": ""
         },
         {
@@ -731,7 +729,7 @@
         {
           "name": "站酷",
           "url": "https://www.zcool.com.cn/",
-          "icon": "sitelogo/fv_www_zcool_com_cn.png",
+          "icon": "sitelogo/fv_www_zcool_com_cn.ico",
           "note": ""
         },
         {
@@ -749,7 +747,7 @@
         {
           "name": "优设教程",
           "url": "https://uiiiuiii.com/",
-          "icon": "sitelogo/fv_uiiiuiii_com.png",
+          "icon": "sitelogo/fv_uiiiuiii_com.ico",
           "note": ""
         },
         {
@@ -798,7 +796,7 @@
         {
           "name": "STEAM",
           "url": "https://store.steampowered.com/",
-          "icon": "sitelogo/fv_store_steampowered_com.png",
+          "icon": "sitelogo/fv_store_steampowered_com.ico",
           "note": ""
         },
         {
