@@ -28,7 +28,6 @@ function onLoad(event) {
       v-if="showImg"
       :src="src"
       :alt="name"
-      :class="{ tiny: natural > 0 && natural < 32 }"
       loading="lazy"
       decoding="async"
       referrerpolicy="no-referrer"
@@ -57,12 +56,6 @@ img {
   object-fit: contain;
   display: block;
   border-radius: 4px;
-}
-/* 源图小于 32px 时按原尺寸显示，避免放大发虚 */
-img.tiny {
-  width: 16px;
-  height: 16px;
-  image-rendering: pixelated;
 }
 .letter {
   font-style: normal;
