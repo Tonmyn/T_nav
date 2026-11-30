@@ -38,18 +38,28 @@ function decodeEntities(text) {
 }
 
 function pickIcon(html, baseUrl) {
-  const linkTags = html.match(/<link\b[^>]*>/gi) || []
-  for (const tag of linkTags) {
-    if (!/rel\s*=\s*["']?[^"'>]*icon/i.test(tag)) continue
+  const links = (html.match(/<link\b[^>]*>/gi) || []).filter((tag) =>
+    /rel\s*=\s*["']?[^"'>]*icon/i.test(tag) && !/mask-icon/i.test(tag),
+  )
+  let best = { score: -1, url: '' }
+  for (const tag of links) {
     const href = tag.match(/href\s*=\s*["']([^"']+)["']/i)?.[1]
     if (!href) continue
+    let url
     try {
-      return new URL(href, baseUrl).href
+      url = new URL(href, baseUrl).href
     } catch {
       continue
     }
+    let score = 0
+    if (/apple-touch/i.test(tag)) score += 300
+    if (/\.svg(\?|$)/i.test(url)) score += 1000
+    const sizes = tag.match(/sizes\s*=\s*["']([^"']+)["']/i)?.[1]
+    const dim = sizes && sizes.match(/(\d+)/)
+    if (dim) score += Number(dim[1])
+    if (score > best.score) best = { score, url }
   }
-  return ''
+  return best.url
 }
 
 export async function onRequestGet(context) {
