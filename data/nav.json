@@ -18,37 +18,37 @@
       "id": "baidu",
       "name": "百度一下",
       "url": "https://www.baidu.com/s?wd=%s",
-      "icon": "sitelogo/fv_www_baidu_com.png"
+      "icon": "sitelogo/fv_www_baidu_com_v2.png"
     },
     {
       "id": "sogou",
       "name": "搜狗搜索",
       "url": "https://www.sogou.com/web?query=%s",
-      "icon": "sitelogo/fv_www_sogou_com.png"
+      "icon": "sitelogo/fv_www_sogou_com_v2.png"
     },
     {
       "id": "bing",
       "name": "Bing 必应",
       "url": "https://www.bing.com/search?q=%s",
-      "icon": "sitelogo/fv_www_bing_com.png"
+      "icon": "sitelogo/fv_www_bing_com_v2.png"
     },
     {
       "id": "zhihu",
       "name": "知乎搜索",
       "url": "https://www.zhihu.com/search?type=content&q=%s",
-      "icon": "sitelogo/fv_www_zhihu_com.png"
+      "icon": "sitelogo/fv_www_zhihu_com_v2.png"
     },
     {
       "id": "bili",
       "name": "哔哩哔哩",
       "url": "https://search.bilibili.com/all?keyword=%s",
-      "icon": "sitelogo/fv_search_bilibili_com.png"
+      "icon": "sitelogo/fv_search_bilibili_com_v2.png"
     },
     {
       "id": "weibo",
       "name": "微博搜索",
       "url": "https://s.weibo.com/weibo?q=%s",
-      "icon": "sitelogo/fv_s_weibo_com.ico"
+      "icon": "sitelogo/fv_s_weibo_com_v2.ico"
     },
     {
       "id": "google",
@@ -60,7 +60,7 @@
       "id": "fanyi",
       "name": "在线翻译",
       "url": "https://fanyi.baidu.com/#auto/zh/%s",
-      "icon": "sitelogo/fv_fanyi_baidu_com.ico"
+      "icon": "sitelogo/fv_fanyi_baidu_com_v2.ico"
     }
   ],
   "menu": [
@@ -86,13 +86,13 @@
         {
           "name": "哔哩哔哩",
           "url": "https://www.bilibili.com/",
-          "icon": "sitelogo/fv_www_bilibili_com.png",
+          "icon": "sitelogo/fv_www_bilibili_com_v2.png",
           "note": ""
         },
         {
           "name": "淘宝",
           "url": "https://www.taobao.com/",
-          "icon": "sitelogo/fv_www_taobao_com.png",
+          "icon": "sitelogo/fv_www_taobao_com_v2.png",
           "note": ""
         },
         {
@@ -104,13 +104,13 @@
         {
           "name": "微博",
           "url": "https://www.weibo.com/",
-          "icon": "sitelogo/fv_www_weibo_com.ico",
+          "icon": "sitelogo/fv_www_weibo_com_v2.ico",
           "note": ""
         },
         {
           "name": "微信文件传输助手",
           "url": "https://filehelper.weixin.qq.com/",
-          "icon": "sitelogo/fv_filehelper_weixin_qq_com.png",
+          "icon": "sitelogo/fv_filehelper_weixin_qq_com_v2.png",
           "note": ""
         },
         {
@@ -141,13 +141,13 @@
         {
           "name": "知乎",
           "url": "https://www.zhihu.com/explore",
-          "icon": "sitelogo/fv_www_zhihu_com.png",
+          "icon": "sitelogo/fv_www_zhihu_com_v2.png",
           "note": ""
         },
         {
           "name": "豆瓣",
           "url": "https://www.douban.com/",
-          "icon": "sitelogo/fv_www_douban_com.ico",
+          "icon": "sitelogo/fv_www_douban_com_v2.ico",
           "note": ""
         },
         {
@@ -159,19 +159,19 @@
         {
           "name": "QQ邮箱",
           "url": "https://mail.qq.com/",
-          "icon": "sitelogo/fv_mail_qq_com.png",
+          "icon": "sitelogo/fv_mail_qq_com_v2.png",
           "note": ""
         },
         {
           "name": "Gmail",
           "url": "https://mail.google.com/",
-          "icon": "sitelogo/fv_mail_google_com.ico",
+          "icon": "sitelogo/fv_mail_google_com_v2.ico",
           "note": ""
         },
         {
           "name": "Hotmail",
           "url": "https://outlook.live.com/mail/",
-          "icon": "sitelogo/fv_outlook_live_com.png",
+          "icon": "sitelogo/fv_outlook_live_com_v2.png",
           "note": ""
         },
         {
@@ -183,13 +183,13 @@
         {
           "name": "新浪邮箱",
           "url": "https://mail.sina.com.cn/",
-          "icon": "sitelogo/fv_mail_sina_com_cn.ico",
+          "icon": "sitelogo/fv_mail_sina_com_cn_v2.ico",
           "note": ""
         },
         {
           "name": "阿里邮箱",
           "url": "https://mail.aliyun.com/",
-          "icon": "sitelogo/fv_mail_aliyun_com.ico",
+          "icon": "sitelogo/fv_mail_aliyun_com_v2.ico",
           "note": ""
         },
         {
@@ -232,25 +232,25 @@
         {
           "name": "阿里云盘",
           "url": "https://www.aliyundrive.com/",
-          "icon": "sitelogo/fv_www_aliyundrive_com.png",
+          "icon": "sitelogo/fv_www_aliyundrive_com_v2.png",
           "note": ""
         },
         {
           "name": "百度网盘",
           "url": "https://pan.baidu.com/",
-          "icon": "sitelogo/fv_pan_baidu_com.ico",
+          "icon": "sitelogo/fv_pan_baidu_com_v2.ico",
           "note": ""
         },
         {
           "name": "蓝奏云",
           "url": "https://www.lanzou.com/",
-          "icon": "sitelogo/fv_www_lanzou_com.png",
+          "icon": "sitelogo/fv_www_lanzou_com_v2.png",
           "note": ""
         },
         {
           "name": "迅雷云盘",
           "url": "https://pan.xunlei.com/",
-          "icon": "sitelogo/fv_pan_xunlei_com.png",
+          "icon": "sitelogo/fv_pan_xunlei_com_v2.png",
           "note": ""
         },
         {
@@ -268,7 +268,7 @@
         {
           "name": "UC网盘",
           "url": "https://www.yun.cn/",
-          "icon": "sitelogo/fv_www_yun_cn.png",
+          "icon": "sitelogo/fv_www_yun_cn_v2.png",
           "note": ""
         },
         {
@@ -329,7 +329,7 @@
         {
           "name": "W3school",
           "url": "http://www.w3school.com.cn/",
-          "icon": "sitelogo/fv_www_w3school_com_cn.svg",
+          "icon": "sitelogo/fv_www_w3school_com_cn_v2.svg",
           "note": ""
         },
         {
@@ -457,19 +457,19 @@
         {
           "name": "在线工具",
           "url": "https://tool.lu/",
-          "icon": "sitelogo/fv_tool_lu.png",
+          "icon": "sitelogo/fv_tool_lu_v2.png",
           "note": ""
         },
         {
           "name": "IP查询",
           "url": "https://www.ip138.com/",
-          "icon": "sitelogo/fv_www_ip138_com.png",
+          "icon": "sitelogo/fv_www_ip138_com_v2.png",
           "note": ""
         },
         {
           "name": "文档在线转换",
           "url": "https://xpdf.net/",
-          "icon": "sitelogo/fv_xpdf_net.png",
+          "icon": "sitelogo/fv_xpdf_net_v2.png",
           "note": ""
         },
         {
@@ -481,61 +481,61 @@
         {
           "name": "有道翻译",
           "url": "https://fanyi.youdao.com/",
-          "icon": "sitelogo/fv_fanyi_youdao_com.png",
+          "icon": "sitelogo/fv_fanyi_youdao_com_v2.png",
           "note": ""
         },
         {
           "name": "HTML在线运行",
           "url": "https://c.runoob.com/front-end/61/",
-          "icon": "sitelogo/fv_c_runoob_com.png",
+          "icon": "sitelogo/fv_c_runoob_com_v2.png",
           "note": ""
         },
         {
           "name": "MD编辑器",
           "url": "https://www.lylme.com/html/",
-          "icon": "sitelogo/fv_www_lylme_com.png",
+          "icon": "sitelogo/fv_www_lylme_com_v2.png",
           "note": ""
         },
         {
           "name": "微PE工具",
           "url": "http://www.wepe.com.cn/",
-          "icon": "sitelogo/fv_www_wepe_com_cn.png",
+          "icon": "sitelogo/fv_www_wepe_com_cn_v2.png",
           "note": ""
         },
         {
           "name": "在线代码格式化",
           "url": "https://tool.oschina.net/codeformat/html/",
-          "icon": "sitelogo/fv_tool_oschina_net.ico",
+          "icon": "sitelogo/fv_tool_oschina_net_v2.ico",
           "note": ""
         },
         {
           "name": "JS混淆器",
           "url": "http://tool.chinaz.com/tools/jscodeconfusion.aspx",
-          "icon": "sitelogo/fv_tool_chinaz_com.png",
+          "icon": "sitelogo/fv_tool_chinaz_com_v2.png",
           "note": ""
         },
         {
           "name": "站长工具",
           "url": "http://tool.chinaz.com/",
-          "icon": "sitelogo/fv_tool_chinaz_com.png",
+          "icon": "sitelogo/fv_tool_chinaz_com_v2.png",
           "note": ""
         },
         {
           "name": "在线Ping",
           "url": "https://ping.chinaz.com/",
-          "icon": "sitelogo/fv_ping_chinaz_com.png",
+          "icon": "sitelogo/fv_ping_chinaz_com_v2.png",
           "note": ""
         },
         {
           "name": "ICP备案查询",
           "url": "https://icp.chinaz.com/",
-          "icon": "sitelogo/fv_icp_chinaz_com.png",
+          "icon": "sitelogo/fv_icp_chinaz_com_v2.png",
           "note": ""
         },
         {
           "name": "在线PS",
           "url": "https://www.photopea.com/",
-          "icon": "sitelogo/fv_www_photopea_com.png",
+          "icon": "sitelogo/fv_www_photopea_com_v2.png",
           "note": ""
         },
         {
@@ -590,31 +590,31 @@
         {
           "name": "Github",
           "url": "https://github.com/",
-          "icon": "sitelogo/fv_github_com.png",
+          "icon": "sitelogo/fv_github_com_v2.png",
           "note": ""
         },
         {
           "name": "码云Gitee",
           "url": "https://gitee.com/",
-          "icon": "sitelogo/fv_gitee_com.ico",
+          "icon": "sitelogo/fv_gitee_com_v2.ico",
           "note": ""
         },
         {
           "name": "Linux命令查询",
           "url": "https://linux.lylme.com/",
-          "icon": "sitelogo/fv_linux_lylme_com.ico",
+          "icon": "sitelogo/fv_linux_lylme_com_v2.ico",
           "note": ""
         },
         {
           "name": "CSDN",
           "url": "https://www.csdn.net/",
-          "icon": "sitelogo/fv_www_csdn_net.ico",
+          "icon": "sitelogo/fv_www_csdn_net_v2.ico",
           "note": ""
         },
         {
           "name": "CdnJs",
           "url": "https://cdnjs.com/",
-          "icon": "sitelogo/fv_cdnjs_com.png",
+          "icon": "sitelogo/fv_cdnjs_com_v2.png",
           "note": ""
         },
         {
@@ -626,25 +626,25 @@
         {
           "name": "Font Awesome",
           "url": "https://fontawesome.com/icons?https://fontawesome.com/",
-          "icon": "sitelogo/fv_fontawesome_com.svg",
+          "icon": "sitelogo/fv_fontawesome_com_v2.svg",
           "note": ""
         },
         {
           "name": "MSDN我告诉你",
           "url": "https://msdn.itellyou.cn/",
-          "icon": "sitelogo/fv_msdn_itellyou_cn.ico",
+          "icon": "sitelogo/fv_msdn_itellyou_cn_v2.ico",
           "note": ""
         },
         {
           "name": "腾讯云",
           "url": "https://cloud.tencent.com/",
-          "icon": "sitelogo/fv_cloud_tencent_com.ico",
+          "icon": "sitelogo/fv_cloud_tencent_com_v2.ico",
           "note": ""
         },
         {
           "name": "阿里云",
           "url": "https://homenew.console.aliyun.com/?spm=5176.19720258.J_8058803260.12.42f62c4aizPyn8",
-          "icon": "sitelogo/fv_homenew_console_aliyun_com.ico",
+          "icon": "sitelogo/fv_homenew_console_aliyun_com_v2.ico",
           "note": ""
         },
         {
@@ -668,7 +668,7 @@
         {
           "name": "Amazon",
           "url": "https://ap-east-1.console.aws.amazon.com/ec2/home?region=ap-east-1#Home:",
-          "icon": "sitelogo/fv_ap-east-1_console_aws_amazon_com.png",
+          "icon": "sitelogo/fv_ap-east-1_console_aws_amazon_com_v2.png",
           "note": ""
         },
         {
@@ -699,13 +699,13 @@
         {
           "name": "Office模板",
           "url": "https://www.officeplus.cn/",
-          "icon": "sitelogo/fv_www_officeplus_cn.svg",
+          "icon": "sitelogo/fv_www_officeplus_cn_v2.svg",
           "note": ""
         },
         {
           "name": "搞定设计",
           "url": "https://www.gaoding.com/",
-          "icon": "sitelogo/fv_www_gaoding_com.png",
+          "icon": "sitelogo/fv_www_gaoding_com_v2.png",
           "note": ""
         },
         {
@@ -717,7 +717,7 @@
         {
           "name": "千库网",
           "url": "https://588ku.com/",
-          "icon": "sitelogo/fv_588ku_com.ico",
+          "icon": "sitelogo/fv_588ku_com_v2.ico",
           "note": ""
         },
         {
@@ -729,25 +729,25 @@
         {
           "name": "站酷",
           "url": "https://www.zcool.com.cn/",
-          "icon": "sitelogo/fv_www_zcool_com_cn.ico",
+          "icon": "sitelogo/fv_www_zcool_com_cn_v2.ico",
           "note": ""
         },
         {
           "name": "阿里图标",
           "url": "https://www.iconfont.cn/",
-          "icon": "sitelogo/fv_www_iconfont_cn.svg",
+          "icon": "sitelogo/fv_www_iconfont_cn_v2.svg",
           "note": ""
         },
         {
           "name": "IconFinder",
           "url": "https://www.iconfinder.com/",
-          "icon": "sitelogo/fv_www_iconfinder_com.png",
+          "icon": "sitelogo/fv_www_iconfinder_com_v2.png",
           "note": ""
         },
         {
           "name": "优设教程",
           "url": "https://uiiiuiii.com/",
-          "icon": "sitelogo/fv_uiiiuiii_com.jpg",
+          "icon": "sitelogo/fv_uiiiuiii_com_v2.jpg",
           "note": ""
         },
         {
@@ -796,7 +796,7 @@
         {
           "name": "STEAM",
           "url": "https://store.steampowered.com/",
-          "icon": "sitelogo/fv_store_steampowered_com.ico",
+          "icon": "sitelogo/fv_store_steampowered_com_v2.ico",
           "note": ""
         },
         {
@@ -820,13 +820,13 @@
         {
           "name": "QQ音乐",
           "url": "https://y.qq.com/",
-          "icon": "sitelogo/fv_y_qq_com.ico",
+          "icon": "sitelogo/fv_y_qq_com_v2.ico",
           "note": ""
         },
         {
           "name": "网易云音乐",
           "url": "https://music.163.com/",
-          "icon": "sitelogo/fv_music_163_com.ico",
+          "icon": "sitelogo/fv_music_163_com_v2.ico",
           "note": ""
         },
         {
