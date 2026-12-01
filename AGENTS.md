@@ -4,6 +4,28 @@
 
 > 若你（AI）是本仓库的新接手者：先通读本文件，再用 `git log --oneline -5`、`data/nav.json` 与 `src/skins/` 了解当前状态，然后才开始改动。
 
+
+## 0. 接手 5 步（AI 上岗检查）
+
+新接手仓库时，先完成这五步再动手改业务数据：
+
+1. **克隆仓库**：`git clone <仓库地址>`，切到默认分支（本章以 `master` 为例）；
+2. **读说明书与数据**：通读本文件，浏览 `data/nav.json` 的顶层结构与 `src/skins/` 目录；
+3. **装依赖**：`npm ci`（需要 Node 22 左右；没有 Node 环境可跳过，但会失去本地验证能力）；
+4. **验证基线**：`npm run check:data && npm run build`，确认当前代码可构建；
+5. **验证写权限**：`git commit --allow-empty -m "chore: 验证写权限" && git push`，推送成功说明 Token 可用；随后可保留该空提交或 `git reset --hard HEAD~1` 撤销。
+
+五步都通过后，就可以按第 12 节的常见任务开始改数据。
+
+常见失败：
+
+| 现象 | 原因 |
+| --- | --- |
+| `401 / 403` | Token 没有该仓库的 `Contents: Read and write`，或仓库范围选错 |
+| `npm ci` 失败 | Node 版本过低/过高，或网络无法访问 npm registry |
+| `check:data` 报错 | `data/nav.json` 本身有语法问题，先修数据再改别的 |
+| `build` 失败 | 缺少依赖或代码有语法错误，先解决构建再提交 |
+
 ## 1. 项目概览
 
 | 项 | 内容 |
