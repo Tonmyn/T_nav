@@ -67,9 +67,9 @@ public/sitelogo/   # 本地图标
 │   ├── components/              # 后台编辑器组件
 │   ├── skins/                  # 皮肤：每个文件夹一套（skin.json + Layout.vue + palettes/）
 │   ├── mock/navigation_data.js  # 读取 nav.json 并补全内部字段
-│   └── apis/useGitHubAPI.js     # 后台读写仓库内的 nav.json
-├── functions/                   # 边缘函数（GitHub 代理）
-├── cloud-functions/             # Node 函数（同上，另一套形态）
+│   ├── apis/useGitHubAPI.js     # 后台读写仓库内的 nav.json
+│   └── utils/                   # 通用工具（url / list / file）
+├── functions/                   # 边缘函数：GitHub 写回、标题/图标抓取、Bing 壁纸
 ├── tools/check-nav-data.mjs     # 数据校验脚本
 └── edgeone.json                 # 构建配置
 ```

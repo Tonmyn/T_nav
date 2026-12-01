@@ -26,8 +26,7 @@ src/skins/<id>/          皮肤：skin.json + Layout.vue + palettes/
 src/components/admin/    管理后台
 src/utils/               通用工具：url / list / file
 src/views/               路由页面（首页壳、关于页、后台壳）
-cloud-functions/api/     Node 云函数：github（写回）、meta（抓取标题图标）
-functions/api/           边缘函数：bing（每日壁纸）
+functions/api/           边缘函数：github（写回）、meta（抓取标题图标）、verify、bing
 tools/check-nav-data.mjs 数据校验（prebuild 自动执行）
 edgeone.json             构建配置 + 响应头缓存策略
 ```
@@ -112,11 +111,17 @@ edgeone.json             构建配置 + 响应头缓存策略
 
 | 文件 | 运行时 | 用途 |
 | --- | --- | --- |
-| `cloud-functions/api/github.js` | Node | 读写仓库文件、上传图标 |
-| `cloud-functions/api/meta.js` | Node | 抓取目标站点的标题与图标 |
-| `functions/api/bing.js` | 边缘 | 代理 Bing 每日壁纸 |
+| `functions/api/github.js` | Edge | 读写仓库文件、上传图标 |
+| `functions/api/meta.js` | Edge | 抓取目标站点的标题与图标 |
+| `functions/api/verify.js` | Edge | 校验后台登录态 |
+| `functions/api/bing.js` | Edge | 代理 Bing 每日壁纸 |
 
-修改函数后需重新部署；涉及环境变量的改动必须在 EdgeOne 控制台完成，且要重新部署才生效。
+说明：
+
+- EdgeOne 有两类函数目录：`functions/`（Edge Runtime，边缘节点、毫秒级冷启动）与 `cloud-functions/`（Node/Python/Go，云端服务器，冷启动约百毫秒）；
+- **同名路由以 `functions/` 为准**，所以同一接口不要在两处重复实现，否则后者永远不会执行；
+- 当前所有接口都在 Edge Runtime，依赖 Web 标准 API；若将来需要 Node 专有能力（如 `crypto`、文件系统），再单独放入 `cloud-functions/`；
+- 修改函数后需重新部署；涉及环境变量的改动必须在 EdgeOne 控制台完成，且要重新部署才生效。
 
 ## 8. 本地开发与验证
 
