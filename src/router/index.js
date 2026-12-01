@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import NavHomeView from '../views/NavHomeView.vue'
-import TestView from '../views/TestView.vue'
 import AboutView from '../views/AboutView.vue'
 
 const router = createRouter({
@@ -25,14 +24,6 @@ const router = createRouter({
       name: 'about',
       component: AboutView,
       meta: { title: '关于 · T-Nav' },
-    },
-    {
-      path: '/test',
-      name: 'test',
-      component: TestView,
-      meta: {
-        title: '环境变量测试 · T-Nav'
-      }
     },
   ],
 })

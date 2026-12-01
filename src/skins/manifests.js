@@ -1,3 +1,7 @@
+/**
+ * 皮肤清单（仅 JSON）：供管理后台下拉框使用。
+ * 单独抽出来是为了避免后台与皮肤组件之间形成循环依赖。
+ */
 // 皮肤清单（只读 skin.json，不引入 Layout 组件，供后台等轻量场景使用）
 const manifests = import.meta.glob('./*/skin.json', { eager: true })
 

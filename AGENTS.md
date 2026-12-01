@@ -24,6 +24,7 @@ public/quotes.txt        随机一言语料，一行一句
 public/logo.png          站点 logo（可被 nav.json 的 logo 覆盖）
 src/skins/<id>/          皮肤：skin.json + Layout.vue + palettes/
 src/components/admin/    管理后台
+src/utils/               通用工具：url / list / file
 src/views/               路由页面（首页壳、关于页、后台壳）
 cloud-functions/api/     Node 云函数：github（写回）、meta（抓取标题图标）
 functions/api/           边缘函数：bing（每日壁纸）

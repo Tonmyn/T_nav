@@ -1,3 +1,7 @@
+/**
+ * 导航数据读取：把 data/nav.json 归一化后提供给页面。
+ * 组件只消费这里的结构，不直接访问 JSON 文件。
+ */
 import { ref } from 'vue'
 import { mockData } from '../mock/navigation_data.js'
 

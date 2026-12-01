@@ -1,3 +1,7 @@
+/**
+ * GitHub 写回封装：读写仓库文件、上传二进制资源。
+ * 所有请求都走 /api/github 云函数，Token 只在服务端使用。
+ */
 // Auth token management
 function getAuthToken() {
   return localStorage.getItem('admin_token') || ''

@@ -2,6 +2,11 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { SKIN_LIST } from '@/skins/manifests'
 import { useGitHubAPI } from '@/apis/useGitHubAPI'
+import { moveToBottom, moveToTop } from '@/utils/list.js'
+import { readAsDataUrl } from '@/utils/file.js'
+
+/** 允许上传的图片扩展名（用于给新文件命名） */
+const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg']
 
 const {
   loadCategoriesFromGitHub,
@@ -160,8 +165,9 @@ function move(list, index, dir) {
 
 /* ───────── 启用开关 ───────── */
 function moveEdge(list, index, position) {
-  const [item] = list.splice(index, 1)
-  list.splice(position === 'top' ? 0 : list.length, 0, item)
+  // 工具函数返回新数组，这里原地替换以保持与现有响应式数据一致
+  const next = position === 'top' ? moveToTop(list, index) : moveToBottom(list, index)
+  list.splice(0, list.length, ...next)
   list.forEach((it, i) => (it.order = i))
 }
 
@@ -241,20 +247,20 @@ function removeItem(list, index) {
   flash('已删除（记得点保存）')
 }
 
+/** 从文件名取安全的图片扩展名，未知类型回退 png */
+function safeImageExt(file) {
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
+  return IMAGE_EXTS.includes(ext) ? ext : 'png'
+}
+
 async function onLogoFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
-  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
-  const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg'].includes(ext) ? ext : 'png'
+  const safeExt = safeImageExt(file)
   const path = `public/logo.${safeExt}`
-  const buffer = await file.arrayBuffer()
-  logoPreview.value = await new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = () => resolve('')
-    reader.readAsDataURL(file)
-  })
+  const [buffer, preview] = await Promise.all([file.arrayBuffer(), readAsDataUrl(file)])
+  logoPreview.value = preview
   data.value._pendingFiles = data.value._pendingFiles || []
   data.value._pendingFiles.push({ path, buffer })
   data.value.logo = `logo.${safeExt}`
@@ -265,16 +271,9 @@ async function onIconFile(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
-  const ext = (file.name.split('.').pop() || 'png').toLowerCase()
-  const safeExt = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg'].includes(ext) ? ext : 'png'
+  const safeExt = safeImageExt(file)
   const path = `public/sitelogo/${Date.now()}.${safeExt}`
-  const buffer = await file.arrayBuffer()
-  const preview = await new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.onerror = () => resolve('')
-    reader.readAsDataURL(file)
-  })
+  const [buffer, preview] = await Promise.all([file.arrayBuffer(), readAsDataUrl(file)])
   pendingIcon.value = { path, buffer, preview }
   form.value.icon = path.replace(/^public\//, '')
   flash('已选择图标，保存时才会上传')

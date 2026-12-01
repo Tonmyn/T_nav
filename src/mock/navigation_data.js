@@ -5,24 +5,17 @@
  */
 import navJson from '../../data/nav.json'
 import { mockData as defaultMockData } from './mock_data.js'
+import { faviconUrlFor } from '@/utils/url.js'
 
-const FAVICON_API = 'https://favicon.im/'
-const isAssetLike = (v) => /^(https?:\/\/|sitelogo\/|\/)/i.test(String(v || '').trim())
 const FALLBACK_SEARCH = ['google', 'baidu', 'bing', 'duckduckgo']
 
-function hostOf(url) {
-  try {
-    return new URL(url).hostname
-  } catch {
-    return ''
-  }
-}
+/** 分类图标：emoji 与“图片地址”二选一，非资源路径视为 emoji */
+const isAssetLike = (v) => /^(https?:\/\/|sitelogo\/|\/)/i.test(String(v || '').trim())
 
 /** 没写 icon 时：先用 favicon 服务，最终由组件 onerror 兜底成首字 */
 function resolveIcon(site) {
   if (site.icon) return site.icon
-  const host = hostOf(site.url || '')
-  return host ? `${FAVICON_API}${host}?larger=true` : ''
+  return faviconUrlFor(site.url || '')
 }
 
 export function normalizeNavJson(raw) {

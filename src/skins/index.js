@@ -1,3 +1,7 @@
+/**
+ * 皮肤注册表：读取 src/skins/<id>/skin.json 与 Layout.vue，
+ * 组合成可渲染的组件并导出默认皮肤。
+ */
 // 皮肤注册表：src/skins/<皮肤>/{skin.json, Layout.vue, palettes/*.css}
 import './base.css'
 

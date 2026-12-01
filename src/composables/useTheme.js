@@ -1,3 +1,9 @@
+/**
+ * 主题状态：皮肤（布局）、配色、明暗、背景。
+ *
+ * 数据来源只有 data/nav.json 的 theme 字段，不读写 localStorage；
+ * 皮肤能力（配色列表、是否支持明暗）由 skin.json 声明，非法值自动回退。
+ */
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { mockData } from '@/mock/navigation_data'
 
