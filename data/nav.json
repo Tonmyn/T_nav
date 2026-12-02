@@ -3,7 +3,7 @@
   "version": 1,
   "title": "Tonmyn 的导航页",
   "description": "我总是爱蹲下来看地上时光的痕迹，像一行一行蚂蚁穿越我的记忆。",
-  "footer": "Copyright ©2026 Tonmyn",
+  "footer": "<br/>Copyright ©2026  Tonmyn-Nav .  All Rights Reserved.<br/><br/> 采用<a href=\"https://github.com/Tonmyn/T_nav\"> T-Nav </a>驱动",
   "theme": {
     "skin": "default",
     "palette": "glass",
