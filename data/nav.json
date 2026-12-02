@@ -11,6 +11,8 @@
     "background": "bing"
   },
   "search": "baidu",
+  "seoDescription": "Tonmyn的导航页，致力于简洁高效无广告的上网导航和搜索入口，沉淀最具价值链接，全站无商业推广，简约而不简单。",
+  "seoKeywords": "Tonmyn导航页,百度搜索,哔哩哔哩搜索,知乎搜索,Tonmyn导航,Tonmyn,网站导航,上网导航",
   "heroTitle": "上网，从这里开始！",
   "about": "这是一个个人网址导航站，用于整理日常访问的站点与工具。\n页面数据保存在仓库内的 data/nav.json，可直接编辑或通过后台维护。",
   "engines": [
