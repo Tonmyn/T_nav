@@ -54,6 +54,25 @@ function normalizeCity(city) {
   return text.replace(/[市区县]$/, '')
 }
 
+/** 用 EdgeOne 提供的经纬度反查中文城市名（不依赖访客 IP 库） */
+async function lookupChineseCityByCoords(lat, lon) {
+  if (lat == null || lon == null) return ''
+  try {
+    const response = await fetchWithTimeout(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh`,
+    )
+    if (!response.ok) return ''
+    const data = await response.json()
+    if (!String(data.countryCode || '').includes('CN')) return ''
+    const province = String(data.principalSubdivision || '').replace(/區/g, '区')
+    const city = String(data.city || data.locality || province).replace(/區/g, '区')
+    const municipalities = ['北京市', '上海市', '天津市', '重庆市']
+    return normalizeCity(municipalities.includes(province) ? province : city)
+  } catch {
+    return ''
+  }
+}
+
 async function lookupChineseCity(ip) {
   if (!ip || isPrivateIp(ip)) return ''
 
@@ -117,10 +136,13 @@ export default async function onRequestGet(context) {
     const url =
       `${WEATHER_API}?key=${encodeURIComponent(key)}` +
       `&q=${encodeURIComponent(query)}&lang=zh&aqi=no`
-    const [response, chineseCity] = await Promise.all([
+    const geo = context.request?.eo?.geo || {}
+    const [response, coordsCity, ipCity] = await Promise.all([
       fetch(url, { headers: { 'User-Agent': 'T-Nav' } }),
+      lookupChineseCityByCoords(geo.latitude, geo.longitude),
       lookupChineseCity(ip),
     ])
+    const chineseCity = coordsCity || ipCity
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const data = await response.json()
     const current = data.current
