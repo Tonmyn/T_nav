@@ -7,7 +7,7 @@
  */
 import { ref } from 'vue'
 
-const CACHE_KEY = 'tnav:weather:v2'
+const CACHE_KEY = 'tnav:weather'
 const CACHE_TTL = 60 * 60 * 1000
 
 function readCache() {
@@ -50,10 +50,7 @@ export function useWeather() {
       if (!value) throw new Error('天气数据为空')
       text.value = value
       icon.value = iconUrl || ''
-      // 城市名仍是英文时说明中文归属地暂时失败，不写缓存，下次访问重试
-      if (/[\u4e00-\u9fa5]/.test(value)) {
-        writeCache({ text: value, icon: icon.value })
-      }
+      writeCache({ text: value, icon: icon.value })
     } catch {
       text.value = ''
       icon.value = ''

@@ -36,60 +36,70 @@ function isPrivateIp(ip) {
 /**
  * 用中文 IP 归属地服务取城市名。
  * WeatherAPI 只翻译天气描述，城市名仍是英文；这里失败不影响天气本身。
- * 依次尝试两个服务，任一成功即可。
+ * 依次尝试国内服务，任一成功即可。
  */
+async function fetchWithTimeout(url, timeoutMs = 4000) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function normalizeCity(city) {
+  const text = String(city || '').trim()
+  if (!text || !/[\u4e00-\u9fa5]/.test(text)) return ''
+  return text.replace(/[市区县]$/, '')
+}
+
 async function lookupChineseCity(ip) {
   if (!ip || isPrivateIp(ip)) return ''
 
-  const normalize = (city) => {
-    const text = String(city || '').trim()
-    if (!text) return ''
-    // 只接受包含中文的结果
-    if (!/[\u4e00-\u9fa5]/.test(text)) return ''
-    return text.replace(/[市区县]$/, '')
-  }
-
-  const timeout = (ms) => {
-    const controller = new AbortController()
-    setTimeout(() => controller.abort(), ms)
-    return controller.signal
-  }
-
-  // 服务一：vore（返回 info1 省 / info2 市）
+  // 1. pconline：国内接口，响应为 GBK 编码
   try {
-    const response = await fetch(`https://api.vore.top/api/IPdata?ip=${encodeURIComponent(ip)}`, {
-      signal: timeout(3000),
-    })
+    const response = await fetchWithTimeout(`https://whois.pconline.com.cn/ipJson.jsp?ip=${encodeURIComponent(ip)}&json=true`)
+    if (response.ok) {
+      const buffer = await response.arrayBuffer()
+      const text = new TextDecoder('gbk').decode(buffer)
+      const json = JSON.parse(text.slice(text.indexOf('{')))
+      const city = normalizeCity(json.city || json.pro)
+      if (city) return city
+    }
+  } catch {
+    /* 换下一个 */
+  }
+
+  // 2. vore：info1 省 / info2 市
+  try {
+    const response = await fetchWithTimeout(`https://api.vore.top/api/IPdata?ip=${encodeURIComponent(ip)}`)
     if (response.ok) {
       const data = await response.json()
       const province = String(data.ipdata?.info1 || '')
       const city = String(data.ipdata?.info2 || province)
       const municipalities = ['北京市', '上海市', '天津市', '重庆市']
-      const result = municipalities.includes(province) ? province : city
-      const normalized = normalize(result)
+      const normalized = normalizeCity(municipalities.includes(province) ? province : city)
       if (normalized) return normalized
     }
   } catch {
-    /* 换下一个服务 */
+    /* 换下一个 */
   }
 
-  // 服务二：zxinc（country 形如“中国–江苏–南京”）
+  // 3. zxinc：country 形如“中国–江苏–南京”
   try {
-    const response = await fetch(`https://ip.zxinc.org/api.php?type=json&ip=${encodeURIComponent(ip)}`, {
-      signal: timeout(3000),
-    })
+    const response = await fetchWithTimeout(`https://ip.zxinc.org/api.php?type=json&ip=${encodeURIComponent(ip)}`)
     if (response.ok) {
       const data = await response.json()
       const raw = String(data.data?.country || data.data?.location || '')
       const parts = raw.split(/[–\t\s]+/).filter(Boolean)
-      const candidates = [parts[2], parts[1]].filter(Boolean)
-      for (const candidate of candidates) {
-        const normalized = normalize(candidate)
+      for (const candidate of [parts[2], parts[1]]) {
+        const normalized = normalizeCity(candidate)
         if (normalized) return normalized
       }
     }
   } catch {
-    /* 两个都失败时回退英文城市名 */
+    /* 都失败则回退英文城市名 */
   }
 
   return ''
@@ -99,7 +109,7 @@ export default async function onRequestGet(context) {
   const key = String(context.env?.WEATHER_API_KEY || '').trim()
   if (!key) return json({ success: false, error: '未配置 WEATHER_API_KEY' })
 
-  // EdgeOne 在 request.eo 上提供访客 IP；请求头不一定有 x-forwarded-for
+  // EdgeOne 在 request.eo 上提供访客 IP；请求头通常不含 x-forwarded-for
   const ip = context.request?.eo?.clientIp || clientIp(context.request)
   const query = isPrivateIp(ip) ? 'auto:ip' : ip
 
