@@ -3,10 +3,61 @@
 // 返回精简结构，供前台右上角显示；未配置 Key 或请求失败时返回 success:false。
 const WEATHER_API = 'https://api.weatherapi.com/v1/current.json'
 
+// 服务端按坐标分桶缓存：同一地区 1 小时内只请求一次上游，边缘实例内存级缓存
+const CACHE_TTL = 60 * 60 * 1000
+const CACHE_LIMIT = 500
+const weatherCache = new Map()
+
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
   // 不同访客可能来自不同城市，禁止 CDN 缓存
   'Cache-Control': 'no-store',
+}
+
+function getCached(key) {
+  const item = weatherCache.get(key)
+  if (!item) return null
+  if (Date.now() > item.expires) {
+    weatherCache.delete(key)
+    return null
+  }
+  return item.data
+}
+
+function setCached(key, data) {
+  if (weatherCache.size >= CACHE_LIMIT) {
+    // 简单淘汰最早插入的一条，避免无限增长
+    const oldest = weatherCache.keys().next().value
+    weatherCache.delete(oldest)
+  }
+  weatherCache.set(key, { data, expires: Date.now() + CACHE_TTL })
+}
+
+const SHARED_CACHE_ORIGIN = 'https://weather-cache.local/'
+
+/** 边缘 Cache API（同一节点内跨实例共享），不可用时静默跳过 */
+async function sharedGet(key) {
+  try {
+    if (typeof caches === 'undefined' || !caches.default) return null
+    const response = await caches.default.match(new Request(SHARED_CACHE_ORIGIN + encodeURIComponent(key)))
+    return response ? await response.json() : null
+  } catch {
+    return null
+  }
+}
+
+async function sharedSet(key, data) {
+  try {
+    if (typeof caches === 'undefined' || !caches.default) return
+    await caches.default.put(
+      new Request(SHARED_CACHE_ORIGIN + encodeURIComponent(key)),
+      new Response(JSON.stringify(data), {
+        headers: { 'content-type': 'application/json', 'cache-control': `max-age=${CACHE_TTL / 1000}` },
+      }),
+    )
+  } catch {
+    /* 忽略缓存写入失败 */
+  }
 }
 
 function json(body, status = 200) {
@@ -128,35 +179,52 @@ export default async function onRequestGet(context) {
   const key = String(context.env?.WEATHER_API_KEY || '').trim()
   if (!key) return json({ success: false, error: '未配置 WEATHER_API_KEY' })
 
-  // EdgeOne 在 request.eo 上提供访客 IP；请求头通常不含 x-forwarded-for
+  const geo = context.request?.eo?.geo || {}
   const ip = context.request?.eo?.clientIp || clientIp(context.request)
-  const query = isPrivateIp(ip) ? 'auto:ip' : ip
+  const hasCoords = Number.isFinite(Number(geo.latitude)) && Number.isFinite(Number(geo.longitude))
+
+  // 同一坐标（约 1km 精度）一小时内共用一次上游请求
+  const cacheKey = hasCoords
+    ? `geo:${Number(geo.latitude).toFixed(2)},${Number(geo.longitude).toFixed(2)}`
+    : `ip:${ip || 'auto'}`
+
+  const memoryCached = getCached(cacheKey)
+  if (memoryCached) {
+    return json({ success: true, data: memoryCached, cached: true })
+  }
+
+  const sharedCached = await sharedGet(cacheKey)
+  if (sharedCached) {
+    setCached(cacheKey, sharedCached)
+    return json({ success: true, data: sharedCached, cached: true })
+  }
+
+  const query = hasCoords ? `${Number(geo.latitude).toFixed(3)},${Number(geo.longitude).toFixed(3)}` : isPrivateIp(ip) ? 'auto:ip' : ip
 
   try {
     const url =
       `${WEATHER_API}?key=${encodeURIComponent(key)}` +
       `&q=${encodeURIComponent(query)}&lang=zh&aqi=no`
-    const geo = context.request?.eo?.geo || {}
     const [response, coordsCity, ipCity] = await Promise.all([
       fetch(url, { headers: { 'User-Agent': 'T-Nav' } }),
-      lookupChineseCityByCoords(geo.latitude, geo.longitude),
-      lookupChineseCity(ip),
+      hasCoords ? lookupChineseCityByCoords(geo.latitude, geo.longitude) : Promise.resolve(''),
+      hasCoords ? Promise.resolve('') : lookupChineseCity(ip),
     ])
-    const chineseCity = coordsCity || ipCity
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const data = await response.json()
     const current = data.current
     if (!current || current.temp_c == null) throw new Error('天气数据缺失')
 
-    return json({
-      success: true,
-      data: {
-        city: chineseCity || data.location?.name || '',
-        condition: current.condition?.text || '',
-        icon: current.condition?.icon ? `https:${current.condition.icon}` : '',
-        temp: Math.round(current.temp_c),
-      },
-    })
+    const chineseCity = coordsCity || ipCity
+    const payload = {
+      city: chineseCity || data.location?.name || '',
+      condition: current.condition?.text || '',
+      icon: current.condition?.icon ? `https:${current.condition.icon}` : '',
+      temp: Math.round(current.temp_c),
+    }
+    setCached(cacheKey, payload)
+    await sharedSet(cacheKey, payload)
+    return json({ success: true, data: payload })
   } catch (error) {
     return json({ success: false, error: error.message })
   }
