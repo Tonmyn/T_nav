@@ -580,7 +580,7 @@ onMounted(load)
               <label>备案号<input v-model="data.beian" placeholder="例如 京ICP备00000000号" /></label>
             </div>
 
-            <label>版权信息<input v-model="data.icp" placeholder="显示在页脚的版权文字" /></label>
+            <label>版权信息<input v-model="data.icp" placeholder="页脚文字，支持 HTML：br 换行、a 链接" /></label>
           </div>
 
           <div class="subgroup">

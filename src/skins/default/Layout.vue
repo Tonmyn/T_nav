@@ -5,8 +5,12 @@ import { mockData } from '@/mock/navigation_data'
 import { useTheme } from '@/composables/useTheme'
 import { loadBingBackground } from '@/composables/useBingBackground'
 import SiteIcon from '@/components/SiteIcon.vue'
+import { sanitizeHtml } from '@/utils/html.js'
 
 const { categories, title, icpNumber, loading, fetchCategories } = useNavigation()
+
+/** 页脚支持少量 HTML（br、a 等），统一走白名单清洗 */
+const footerHtml = computed(() => sanitizeHtml(icpNumber.value))
 
 function setMeta(name, value) {
   if (!value) return
@@ -325,7 +329,7 @@ onBeforeUnmount(() => {
 
     <footer class="footer">
       <p v-if="bgCredit" class="credit">背景：Bing 每日壁纸 · {{ bgCredit }}</p>
-      <p v-if="icpNumber">{{ icpNumber }}</p>
+      <p v-if="icpNumber" v-html="footerHtml"></p>
       <p v-if="mockData.beian" class="beian">
         <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{{ mockData.beian }}</a>
       </p>
@@ -576,6 +580,15 @@ onBeforeUnmount(() => {
   color: rgba(255, 255, 255, 0.72);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
 }
+.footer a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer a:hover {
+  opacity: 0.8;
+}
+
 .footer p {
   margin: 4px 0;
 }

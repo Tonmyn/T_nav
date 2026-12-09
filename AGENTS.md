@@ -61,7 +61,7 @@ edgeone.json             构建配置 + 响应头缓存策略
 | --- | --- |
 | `title` | 站点标题 |
 | `description` | 副标题（随机一言关闭时显示） |
-| `footer` | 页脚版权文字 |
+| `footer` | 页脚文字，支持少量 HTML（`<br>` 换行、`<a href>` 链接） |
 | `search` | 默认搜索引擎的 `id` |
 | `target` | `_self`（默认，本页跳转）或 `_blank` |
 | `theme` | `{ skin, palette, mode, background }` |
