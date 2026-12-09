@@ -48,8 +48,12 @@ async function lookupChineseCity(ip) {
     clearTimeout(timer)
     if (!response.ok) return ''
     const data = await response.json()
-    const city = data.ipdata?.info2 || data.ipdata?.info1 || ''
-    return String(city).replace(/市$/, '')
+    const province = String(data.ipdata?.info1 || '')
+    const city = String(data.ipdata?.info2 || province)
+    // 直辖市没有“市”层级，直接显示直辖市名
+    const municipalities = ['北京市', '上海市', '天津市', '重庆市']
+    if (municipalities.includes(province)) return province.replace(/市$/, '')
+    return city.replace(/[市区县]$/, '')
   } catch {
     return ''
   }
