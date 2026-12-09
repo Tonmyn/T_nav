@@ -1,6 +1,7 @@
 // GET /api/weather
 // 读取环境变量 WEATHER_API_KEY，代理 WeatherAPI 当前天气。
 // 返回精简结构，供前台右上角显示；未配置 Key 或请求失败时返回 success:false。
+// 注意：环境变量在部署时注入，修改 WEATHER_API_KEY 后需要重新部署一次。
 const WEATHER_API = 'https://api.weatherapi.com/v1/current.json'
 
 const JSON_HEADERS = {
