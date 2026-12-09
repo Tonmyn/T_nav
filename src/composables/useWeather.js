@@ -1,31 +1,35 @@
 /**
  * 右上角天气：由边缘函数 /api/weather 代取，Key 只存在于环境变量。
  *
- * - 未配置 Key / Key 无效 / 网络失败时静默隐藏；
- * - 结果缓存 1 小时，减少函数调用；
- * - 前端不接触任何 Key。
+ * 体验目标：像日期一样“打开就有”。
+ * - 上次成功的结果写入 localStorage（跨标签页共享），启动时同步读取并立即显示；
+ * - 缓存 1 小时内直接使用，不重复请求；
+ * - 超过 1 小时：先显示旧值，再后台刷新；
+ * - 首次访问或接口失败：隐藏，不影响页面。
  */
 import { ref } from 'vue'
 
-const CACHE_KEY = 'tnav:weather'
+const CACHE_KEY = 'tnav:weather:v3'
 const CACHE_TTL = 60 * 60 * 1000
 
+/** 同步读取缓存，启动阶段即可拿到 */
 function readCache() {
   try {
-    const raw = sessionStorage.getItem(CACHE_KEY)
+    const raw = localStorage.getItem(CACHE_KEY)
     if (!raw) return null
-    const { time, value } = JSON.parse(raw)
-    return Date.now() - time > CACHE_TTL ? null : value || null
+    const data = JSON.parse(raw)
+    if (!data || !data.text) return null
+    return data
   } catch {
     return null
   }
 }
 
-function writeCache(value) {
+function writeCache(payload) {
   try {
-    sessionStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), value }))
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ ...payload, time: Date.now() }))
   } catch {
-    /* 隐私模式可能不可写，忽略 */
+    /* 隐私模式下可能不可写，忽略 */
   }
 }
 
@@ -33,31 +37,39 @@ export function useWeather() {
   const text = ref('')
   const icon = ref('')
 
-  async function load() {
-    const cached = readCache()
-    if (cached) {
-      text.value = cached.text || ''
-      icon.value = cached.icon || ''
-      return
-    }
+  /** 把缓存值应用到界面 */
+  function apply(data) {
+    text.value = data.text || ''
+    icon.value = data.icon || ''
+  }
+
+  async function refresh() {
     try {
       const response = await fetch('/api/weather', { cache: 'no-store' })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const result = await response.json()
       if (!result.success || !result.data) throw new Error(result.error || '天气不可用')
+
       const { city, condition, temp, icon: iconUrl } = result.data
       const value = [city, condition, temp != null ? `${temp}°C` : ''].filter(Boolean).join(' ')
       if (!value) throw new Error('天气数据为空')
-      text.value = value
-      icon.value = iconUrl || ''
-      writeCache({ text: value, icon: icon.value })
+
+      const payload = { text: value, icon: iconUrl || '' }
+      apply(payload)
+      writeCache(payload)
     } catch {
-      text.value = ''
-      icon.value = ''
+      // 已有缓存时保留旧值；没有则保持隐藏
     }
   }
 
-  load()
+  // 启动：先同步显示缓存（如果是新鲜缓存就不再请求）
+  const cached = readCache()
+  if (cached) {
+    apply(cached)
+    if (Date.now() - (cached.time || 0) > CACHE_TTL) refresh()
+  } else {
+    refresh()
+  }
 
   return { text, icon }
 }
