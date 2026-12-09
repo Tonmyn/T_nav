@@ -414,21 +414,21 @@ onBeforeUnmount(() => {
 }
 .clock-meta {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
 }
 .clock .weather {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 500;
-  opacity: 0.85;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  opacity: 0.92;
   white-space: nowrap;
 }
 .clock .weather-icon {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 .clock .date {
