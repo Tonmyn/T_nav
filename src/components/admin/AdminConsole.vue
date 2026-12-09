@@ -75,7 +75,7 @@ const iconPreviewText = computed(() => {
   if (iconBroken.value) return '🔗'
   const v = String(form.value.icon || '').trim()
   if (iconPreviewSrc.value) return ''
-  if (!v) return '未设置'
+  if (!v) return dialog.value?.type === 'category' ? '📁' : '🔗'
   return !isAsset(v) ? v.slice(0, 2) : '🔗'
 })
 
@@ -1011,8 +1011,8 @@ textarea {
 }
 .icon-row .icon-preview i {
   font-style: normal;
-  font-size: 11px;
-  color: #9ca3af;
+  font-size: 18px;
+  line-height: 1;
 }
 .icon-hint {
   margin-top: 4px;
@@ -1072,8 +1072,8 @@ textarea {
 }
 .icon-row .icon-preview i {
   font-style: normal;
-  font-size: 11px;
-  color: #9ca3af;
+  font-size: 18px;
+  line-height: 1;
 }
 .icon-row input {
   flex: 1;
