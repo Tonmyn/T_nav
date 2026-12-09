@@ -530,12 +530,7 @@ onMounted(load)
             </label>
           </div>
 
-          <p class="hint">
-            天气：在部署平台环境变量配置 <code>WEATHER_API_KEY</code> 后自动显示（可选）。
-            申请地址：
-            <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI</a>，
-            Key 不会进入前端。
-          </p>
+          <p class="hint">天气：要开启天气功能，请在部署平台环境变量中填写 <code>WEATHER_API_KEY</code>（<a href="https://www.weatherapi.com/" target="_blank" rel="noopener">申请 Key</a>）。</p>
         </div>
 
         <div class="group">
