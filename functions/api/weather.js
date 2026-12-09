@@ -59,7 +59,8 @@ export default async function onRequestGet(context) {
   const key = String(context.env?.WEATHER_API_KEY || '').trim()
   if (!key) return json({ success: false, error: '未配置 WEATHER_API_KEY' })
 
-  const ip = clientIp(context.request)
+  // EdgeOne 在 request.eo 上提供访客 IP；请求头不一定有 x-forwarded-for
+  const ip = context.request?.eo?.clientIp || clientIp(context.request)
   const query = isPrivateIp(ip) ? 'auto:ip' : ip
 
   try {
