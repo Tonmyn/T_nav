@@ -6,8 +6,12 @@ import { useTheme } from '@/composables/useTheme'
 import { loadBingBackground } from '@/composables/useBingBackground'
 import SiteIcon from '@/components/SiteIcon.vue'
 import { sanitizeHtml } from '@/utils/html.js'
+import { useWeather } from '@/composables/useWeather.js'
 
-const { categories, title, icpNumber, loading, fetchCategories } = useNavigation()
+const { categories, title, icpNumber, loading, fetchCategories, weatherKey } = useNavigation()
+
+// 有天气 Key 才显示，请求失败时自动隐藏
+const { text: weatherText } = useWeather(weatherKey)
 
 /** 页脚支持少量 HTML（br、a 等），统一走白名单清洗 */
 const footerHtml = computed(() => sanitizeHtml(icpNumber.value))
@@ -268,7 +272,10 @@ onBeforeUnmount(() => {
       </div>
       <div class="top-right">
         <div class="clock">
-          <span class="date">{{ dateText }}</span>
+          <span class="clock-meta">
+            <span v-if="weatherText" class="weather">{{ weatherText }}</span>
+            <span class="date">{{ dateText }}</span>
+          </span>
           <span class="time">{{ clockText }}</span>
         </div>
       </div>
@@ -404,6 +411,17 @@ onBeforeUnmount(() => {
   color: #fff;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
   line-height: 1.25;
+}
+.clock-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.clock .weather {
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+  white-space: nowrap;
 }
 .clock .date {
   font-size: 16px;

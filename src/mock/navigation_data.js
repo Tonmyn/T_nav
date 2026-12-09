@@ -74,6 +74,7 @@ export function normalizeNavJson(raw) {
     seoKeywords: raw.seoKeywords || '',
     hitokoto: raw.hitokoto !== false,
     target: raw.target === '_blank' ? '_blank' : '_self',
+    weatherKey: raw.weatherKey || '',
     categories,
     _source: 'nav.json',
     _raw: raw,

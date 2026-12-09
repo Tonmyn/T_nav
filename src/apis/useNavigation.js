@@ -10,6 +10,7 @@ export function useNavigation() {
   const title = ref('')
   const icpNumber = ref('')
   const defaultSearchEngine = ref('bing')
+  const weatherKey = ref('')
   const loading = ref(false)
   const error = ref(null)
 
@@ -27,6 +28,7 @@ export function useNavigation() {
       categories.value = mockData.categories
       title.value = mockData.title
       icpNumber.value = typeof mockData.icp === 'string' ? mockData.icp.trim() : ''
+      weatherKey.value = mockData.weatherKey || ''
 
       // 设置默认搜索引擎，如果未指定或不存在则使用bing
       const searchEngines = ['google', 'baidu', 'bing', 'duckduckgo']
@@ -47,6 +49,7 @@ export function useNavigation() {
       categories.value = mockData.categories
       title.value = mockData.title
       icpNumber.value = typeof mockData.icp === 'string' ? mockData.icp.trim() : ''
+      weatherKey.value = mockData.weatherKey || ''
 
       // 设置默认搜索引擎
       const searchEngines = ['google', 'baidu', 'bing', 'duckduckgo']
@@ -67,6 +70,7 @@ export function useNavigation() {
     title,
     icpNumber,
     defaultSearchEngine,
+    weatherKey,
     loading,
     error,
     fetchCategories

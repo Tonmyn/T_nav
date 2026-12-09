@@ -124,6 +124,7 @@ export function useGitHubAPI() {
     if (data.seoKeywords) out.seoKeywords = data.seoKeywords
     if (data.hitokoto === false) out.hitokoto = false
     if (data.target === '_blank') out.target = '_blank'
+    if (data.weatherKey) out.weatherKey = data.weatherKey
     if (data.heroTitle || prev.heroTitle) out.heroTitle = data.heroTitle ?? prev.heroTitle
     if (data.about || prev.about) out.about = data.about ?? prev.about
 

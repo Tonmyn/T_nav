@@ -70,6 +70,7 @@ edgeone.json             构建配置 + 响应头缓存策略
 | `seoDescription` / `seoKeywords` | 搜索引擎元信息，留空回退 |
 | `about` | 关于页正文，一行一段 |
 | `heroTitle` | 首页大标题 |
+| `weatherKey` | 天气 API Key（WeatherAPI），留空不显示天气 |
 | `engines[]` | 搜索引擎 |
 | `menu[]` | 顶部菜单 |
 | `categories[]` | 分类与链接 |

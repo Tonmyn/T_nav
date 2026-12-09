@@ -530,7 +530,17 @@ onMounted(load)
             </label>
           </div>
 
-
+          <div class="subgroup">
+            <label>
+              天气 API Key（可选）
+              <input v-model="data.weatherKey" placeholder="填写后右上角显示天气，留空则不显示" />
+              <small class="hint">
+                数据来自
+                <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI</a>，
+                点此申请免费 Key。Key 会随 nav.json 公开，请单独申请、不要复用其他服务的 Key。
+              </small>
+            </label>
+          </div>
         </div>
 
         <div class="group">
