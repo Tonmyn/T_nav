@@ -8,10 +8,10 @@ import SiteIcon from '@/components/SiteIcon.vue'
 import { sanitizeHtml } from '@/utils/html.js'
 import { useWeather } from '@/composables/useWeather.js'
 
-const { categories, title, icpNumber, loading, fetchCategories, weatherKey } = useNavigation()
+const { categories, title, icpNumber, loading, fetchCategories } = useNavigation()
 
-// 有天气 Key 才显示，请求失败时自动隐藏
-const { text: weatherText } = useWeather(weatherKey)
+// 由 /api/weather 代取，未配置或失败时自动隐藏
+const { text: weatherText } = useWeather()
 
 /** 页脚支持少量 HTML（br、a 等），统一走白名单清洗 */
 const footerHtml = computed(() => sanitizeHtml(icpNumber.value))

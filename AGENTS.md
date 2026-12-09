@@ -70,7 +70,6 @@ edgeone.json             构建配置 + 响应头缓存策略
 | `seoDescription` / `seoKeywords` | 搜索引擎元信息，留空回退 |
 | `about` | 关于页正文，一行一段 |
 | `heroTitle` | 首页大标题 |
-| `weatherKey` | 天气 API Key（WeatherAPI），留空不显示天气 |
 | `engines[]` | 搜索引擎 |
 | `menu[]` | 顶部菜单 |
 | `categories[]` | 分类与链接 |
@@ -150,12 +149,14 @@ edgeone.json             构建配置 + 响应头缓存策略
 | `functions/api/meta.js` | Edge | 抓取目标站点的标题与图标 |
 | `functions/api/verify.js` | Edge | 校验后台登录态 |
 | `functions/api/bing.js` | Edge | 代理 Bing 每日壁纸 |
+| `functions/api/weather.js` | Edge | 读取 `WEATHER_API_KEY`，代理天气 |
 
 说明：
 
 - EdgeOne 有两类函数目录：`functions/`（Edge Runtime，边缘节点、毫秒级冷启动）与 `cloud-functions/`（Node/Python/Go，云端服务器，冷启动约百毫秒）；
 - **同名路由以 `functions/` 为准**，所以同一接口不要在两处重复实现，否则后者永远不会执行；
 - 当前所有接口都在 Edge Runtime，依赖 Web 标准 API；若将来需要 Node 专有能力（如 `crypto`、文件系统），再单独放入 `cloud-functions/`；
+- 天气为可选功能：在环境变量中配置 `WEATHER_API_KEY`（WeatherAPI）后自动显示，未配置或无效时隐藏；Key 不会进入前端；
 - 修改函数后需重新部署；涉及环境变量的改动必须在 EdgeOne 控制台完成，且要重新部署才生效。
 
 ## 8. 本地开发与验证

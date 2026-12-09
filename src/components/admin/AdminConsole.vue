@@ -530,17 +530,12 @@ onMounted(load)
             </label>
           </div>
 
-          <div class="subgroup">
-            <label>
-              天气 API Key（可选）
-              <input v-model="data.weatherKey" placeholder="填写后右上角显示天气，留空则不显示" />
-              <small class="hint">
-                数据来自
-                <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI</a>，
-                点此申请免费 Key。Key 会随 nav.json 公开，请单独申请、不要复用其他服务的 Key。
-              </small>
-            </label>
-          </div>
+          <p class="hint">
+            天气：在部署平台环境变量配置 <code>WEATHER_API_KEY</code> 后自动显示（可选）。
+            申请地址：
+            <a href="https://www.weatherapi.com/" target="_blank" rel="noopener">WeatherAPI</a>，
+            Key 不会进入前端。
+          </p>
         </div>
 
         <div class="group">
