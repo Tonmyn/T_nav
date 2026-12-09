@@ -58,7 +58,7 @@ const iconPreviewSrc = computed(() => {
   const v = String(form.value.icon || '').trim()
   if (pendingIcon.value?.path === v) return pendingIcon.value.preview
   if (isAsset(v)) return v
-  if (!v && dialog.value?.type === 'link') return faviconFor(form.value.url)
+  // 图标为空时不再用 favicon 兜底图做预览：避免误以为已经获取了图标
   return ''
 })
 
@@ -75,7 +75,8 @@ const iconPreviewText = computed(() => {
   if (iconBroken.value) return '🔗'
   const v = String(form.value.icon || '').trim()
   if (iconPreviewSrc.value) return ''
-  return v && !isAsset(v) ? v.slice(0, 2) : v ? '🔗' : '无'
+  if (!v) return '未设置'
+  return !isAsset(v) ? v.slice(0, 2) : '🔗'
 })
 
 function onIconPreviewError() {
