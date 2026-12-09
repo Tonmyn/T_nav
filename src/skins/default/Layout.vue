@@ -11,7 +11,7 @@ import { useWeather } from '@/composables/useWeather.js'
 const { categories, title, icpNumber, loading, fetchCategories } = useNavigation()
 
 // 由 /api/weather 代取，未配置或失败时自动隐藏
-const { text: weatherText } = useWeather()
+const { text: weatherText, icon: weatherIcon } = useWeather()
 
 /** 页脚支持少量 HTML（br、a 等），统一走白名单清洗 */
 const footerHtml = computed(() => sanitizeHtml(icpNumber.value))
@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
       <div class="top-right">
         <div class="clock">
           <span class="clock-meta">
-            <span v-if="weatherText" class="weather">{{ weatherText }}</span>
+            <span v-if="weatherText" class="weather"><img v-if="weatherIcon" :src="weatherIcon" alt="" class="weather-icon" referrerpolicy="no-referrer" /><span>{{ weatherText }}</span></span>
             <span class="date">{{ dateText }}</span>
           </span>
           <span class="time">{{ clockText }}</span>
@@ -419,10 +419,18 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 .clock .weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 13px;
   font-weight: 500;
   opacity: 0.85;
   white-space: nowrap;
+}
+.clock .weather-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 .clock .date {
   font-size: 16px;

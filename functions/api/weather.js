@@ -55,8 +55,7 @@ export default async function onRequestGet(context) {
       data: {
         city: data.location?.name || '',
         condition: current.condition?.text || '',
-        code: current.condition?.code ?? 0,
-        isDay: current.is_day === 1,
+        icon: current.condition?.icon ? `https:${current.condition.icon}` : '',
         temp: Math.round(current.temp_c),
       },
     })
