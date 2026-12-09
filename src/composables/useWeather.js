@@ -7,7 +7,7 @@
  */
 import { ref } from 'vue'
 
-const CACHE_KEY = 'tnav:weather'
+const CACHE_KEY = 'tnav:weather:v2'
 const CACHE_TTL = 60 * 60 * 1000
 
 function readCache() {
