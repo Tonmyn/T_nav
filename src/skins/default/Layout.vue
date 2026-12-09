@@ -416,7 +416,7 @@ onBeforeUnmount(() => {
 .clock-meta {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
 }
 .clock .weather {
   display: inline-flex;
@@ -428,8 +428,8 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 .clock .weather-icon {
-  width: 22px;
-  height: 22px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 .clock .date {
