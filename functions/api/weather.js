@@ -89,7 +89,7 @@ function isPrivateIp(ip) {
  * WeatherAPI 只翻译天气描述，城市名仍是英文；这里失败不影响天气本身。
  * 依次尝试国内服务，任一成功即可。
  */
-async function fetchWithTimeout(url, timeoutMs = 4000) {
+async function fetchWithTimeout(url, timeoutMs = 5000) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -222,8 +222,11 @@ export default async function onRequestGet(context) {
       icon: current.condition?.icon ? `https:${current.condition.icon}` : '',
       temp: Math.round(current.temp_c),
     }
-    setCached(cacheKey, payload)
-    await sharedSet(cacheKey, payload)
+    // 中文城市名拿到才缓存；否则下次请求重新尝试反查
+    if (chineseCity) {
+      setCached(cacheKey, payload)
+      await sharedSet(cacheKey, payload)
+    }
     return json({ success: true, data: payload })
   } catch (error) {
     return json({ success: false, error: error.message })

@@ -9,7 +9,7 @@
  */
 import { ref } from 'vue'
 
-const CACHE_KEY = 'tnav:weather:v3'
+const CACHE_KEY = 'tnav:weather:v4'
 const CACHE_TTL = 60 * 60 * 1000
 
 /** 同步读取缓存，启动阶段即可拿到 */
@@ -56,7 +56,8 @@ export function useWeather() {
 
       const payload = { text: value, icon: iconUrl || '' }
       apply(payload)
-      writeCache(payload)
+      // 城市名不是中文时说明反查暂时失败，不写缓存，下次访问重试
+      if (/[\u4e00-\u9fa5]/.test(value)) writeCache(payload)
     } catch {
       // 已有缓存时保留旧值；没有则保持隐藏
     }
