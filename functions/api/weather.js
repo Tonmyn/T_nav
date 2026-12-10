@@ -184,9 +184,10 @@ export default async function onRequestGet(context) {
   const hasCoords = Number.isFinite(Number(geo.latitude)) && Number.isFinite(Number(geo.longitude))
 
   // 同一坐标（约 1km 精度）一小时内共用一次上游请求
+  // 缓存键带版本号：逻辑变更时避免命中旧结果（例如旧版缓存的英文城市名）
   const cacheKey = hasCoords
-    ? `geo:${Number(geo.latitude).toFixed(2)},${Number(geo.longitude).toFixed(2)}`
-    : `ip:${ip || 'auto'}`
+    ? `v2:geo:${Number(geo.latitude).toFixed(2)},${Number(geo.longitude).toFixed(2)}`
+    : `v2:ip:${ip || 'auto'}`
 
   const memoryCached = getCached(cacheKey)
   if (memoryCached) {
