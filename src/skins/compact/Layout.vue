@@ -117,6 +117,76 @@ function submitSearch() {
   window.open(url, '_blank', 'noopener')
 }
 
+/* ───────── 搜索联想 ───────── */
+const suggestions = ref([])
+const activeSuggestion = ref(-1)
+const showSuggestions = ref(false)
+let suggestTimer = null
+let suggestSeq = 0
+
+function clearSuggestions() {
+  suggestions.value = []
+  activeSuggestion.value = -1
+  showSuggestions.value = false
+}
+
+async function fetchSuggestions(q) {
+  const seq = ++suggestSeq
+  try {
+    const response = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`)
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    const result = await response.json()
+    if (seq !== suggestSeq) return
+    const list = Array.isArray(result.data) ? result.data.filter(Boolean).slice(0, 8) : []
+    suggestions.value = list
+    activeSuggestion.value = -1
+    showSuggestions.value = list.length > 0
+  } catch {
+    if (seq === suggestSeq) clearSuggestions()
+  }
+}
+
+watch(query, (value) => {
+  clearTimeout(suggestTimer)
+  const q = String(value || '').trim()
+  if (!q) {
+    suggestSeq += 1
+    clearSuggestions()
+    return
+  }
+  suggestTimer = setTimeout(() => fetchSuggestions(q), 200)
+})
+
+function chooseSuggestion(text) {
+  query.value = text
+  clearSuggestions()
+  submitSearch()
+}
+
+function onSearchKeydown(event) {
+  if (!showSuggestions.value || !suggestions.value.length) return
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    activeSuggestion.value = (activeSuggestion.value + 1) % suggestions.value.length
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    activeSuggestion.value = (activeSuggestion.value - 1 + suggestions.value.length) % suggestions.value.length
+  } else if (event.key === 'Enter') {
+    if (activeSuggestion.value >= 0) {
+      event.preventDefault()
+      chooseSuggestion(suggestions.value[activeSuggestion.value])
+    }
+  } else if (event.key === 'Escape') {
+    clearSuggestions()
+  }
+}
+
+function hideSuggestionsSoon() {
+  setTimeout(() => {
+    showSuggestions.value = false
+  }, 150)
+}
+
 /* ───────── 时间 ───────── */
 const now = ref(new Date())
 let timer = null
@@ -230,6 +300,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (timer) clearInterval(timer)
+  if (suggestTimer) clearTimeout(suggestTimer)
 })
 </script>
 
@@ -299,15 +370,36 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <form class="searchbar" @submit.prevent="submitSearch">
-        <input v-model="query" type="search" :placeholder="activeEngine?.name || '搜索'" autocomplete="off" />
-        <button type="submit" aria-label="搜索">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </button>
-      </form>
+      <div class="search-wrap">
+        <form class="searchbar" @submit.prevent="submitSearch">
+          <input
+            v-model="query"
+            type="search"
+            :placeholder="activeEngine?.name || '搜索'"
+            autocomplete="off"
+            @keydown="onSearchKeydown"
+            @blur="hideSuggestionsSoon"
+            @focus="showSuggestions = suggestions.length > 0"
+          />
+          <button type="submit" aria-label="搜索">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+        </form>
+        <ul v-if="showSuggestions" class="suggestions">
+          <li
+            v-for="(item, index) in suggestions"
+            :key="item"
+            :class="{ active: index === activeSuggestion }"
+            @mousedown.prevent="chooseSuggestion(item)"
+            @mouseenter="activeSuggestion = index"
+          >
+            {{ item }}
+          </li>
+        </ul>
+      </div>
     </main>
 
     <section class="cards">
@@ -504,9 +596,43 @@ onBeforeUnmount(() => {
   object-fit: contain;
 }
 
+.search-wrap {
+  position: relative;
+  width: min(760px, 92vw);
+}
+.suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  background: var(--search-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 36px rgba(10, 18, 35, 0.22);
+  overflow: hidden;
+  z-index: 20;
+  text-align: left;
+}
+.suggestions li {
+  padding: 10px 22px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--field-text);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.suggestions li.active,
+.suggestions li:hover {
+  background: var(--accent-weak);
+}
 .searchbar {
   display: flex;
-  width: min(760px, 92vw);
+  width: 100%;
   background: var(--search-bg);
   border-radius: 999px;
   overflow: hidden;
