@@ -151,7 +151,7 @@ edgeone.json             构建配置 + 响应头缓存策略
 | `functions/api/verify.js` | Edge | 校验后台登录态 |
 | `functions/api/bing.js` | Edge | 代理 Bing 每日壁纸 |
 | `functions/api/weather.js` | Edge | 读取 `WEATHER_API_KEY`，代理天气 |
-| `functions/api/suggest.js` | Edge | 搜索联想词（按当前搜索引擎分源） |
+| `functions/api/suggest.js` | Edge | 搜索联想词（统一取自 360） |
 
 说明：
 
