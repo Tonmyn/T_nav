@@ -148,6 +148,10 @@ async function fetchSuggestions(q) {
 
 watch(query, (value) => {
   clearTimeout(suggestTimer)
+  if (!mockData.suggest) {
+    clearSuggestions()
+    return
+  }
   const q = String(value || '').trim()
   if (!q) {
     suggestSeq += 1
@@ -379,7 +383,7 @@ onBeforeUnmount(() => {
             autocomplete="off"
             @keydown="onSearchKeydown"
             @blur="hideSuggestionsSoon"
-            @focus="showSuggestions = suggestions.length > 0"
+            @focus="showSuggestions = mockData.suggest && suggestions.length > 0"
           />
           <button type="submit" aria-label="搜索">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

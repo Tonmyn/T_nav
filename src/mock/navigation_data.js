@@ -73,6 +73,7 @@ export function normalizeNavJson(raw) {
     seoDescription: raw.seoDescription || '',
     seoKeywords: raw.seoKeywords || '',
     hitokoto: raw.hitokoto !== false,
+    suggest: raw.suggest === true,
     target: raw.target === '_blank' ? '_blank' : '_self',
     categories,
     _source: 'nav.json',

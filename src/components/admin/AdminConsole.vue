@@ -528,6 +528,17 @@ onMounted(load)
                 @change="data.hitokoto = $event.target.checked"
               />
             </label>
+            <label class="switch-row">
+              <span>
+                搜索联想
+                <small class="hint">输入时显示联想词，默认关闭</small>
+              </span>
+              <input
+                type="checkbox"
+                :checked="data.suggest === true"
+                @change="data.suggest = $event.target.checked"
+              />
+            </label>
           </div>
 
           <p class="hint">天气：要开启天气功能，请在部署平台环境变量中填写 <code>WEATHER_API_KEY</code>（<a href="https://www.weatherapi.com/" target="_blank" rel="noopener">申请 Key</a>）。</p>

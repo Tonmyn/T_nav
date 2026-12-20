@@ -70,6 +70,7 @@ edgeone.json             构建配置 + 响应头缓存策略
 | `seoDescription` / `seoKeywords` | 搜索引擎元信息，留空回退 |
 | `about` | 关于页正文，一行一段 |
 | `heroTitle` | 首页大标题 |
+| `suggest` | 是否开启搜索联想（`true` 开启，缺省关闭） |
 | `engines[]` | 搜索引擎 |
 | `menu[]` | 顶部菜单 |
 | `categories[]` | 分类与链接 |

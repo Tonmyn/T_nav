@@ -123,6 +123,7 @@ export function useGitHubAPI() {
     if (data.seoDescription) out.seoDescription = data.seoDescription
     if (data.seoKeywords) out.seoKeywords = data.seoKeywords
     if (data.hitokoto === false) out.hitokoto = false
+    if (data.suggest === true) out.suggest = true
     if (data.target === '_blank') out.target = '_blank'
     if (data.heroTitle || prev.heroTitle) out.heroTitle = data.heroTitle ?? prev.heroTitle
     if (data.about || prev.about) out.about = data.about ?? prev.about
