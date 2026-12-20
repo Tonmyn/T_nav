@@ -133,7 +133,8 @@ function clearSuggestions() {
 async function fetchSuggestions(q) {
   const seq = ++suggestSeq
   try {
-    const response = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`)
+    const engine = activeEngineId.value
+    const response = await fetch(`/api/suggest?q=${encodeURIComponent(q)}&engine=${encodeURIComponent(engine)}`)
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const result = await response.json()
     if (seq !== suggestSeq) return
@@ -159,6 +160,11 @@ watch(query, (value) => {
     return
   }
   suggestTimer = setTimeout(() => fetchSuggestions(q), 200)
+})
+
+watch(activeEngineId, () => {
+  const q = String(query.value || '').trim()
+  if (mockData.suggest && q) fetchSuggestions(q)
 })
 
 function chooseSuggestion(text) {
