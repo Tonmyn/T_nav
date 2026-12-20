@@ -130,15 +130,55 @@ function clearSuggestions() {
   showSuggestions.value = false
 }
 
+/**
+ * 百度联想用 JSONP 直接从访客浏览器拉取：
+ * 百度建议接口对服务器出口 IP 做了拦截，浏览器侧更接近正常使用。
+ */
+function baiduSuggestClient(q) {
+  return new Promise((resolve) => {
+    const name = `__tnavSug_${Date.now()}_${Math.floor(Math.random() * 1e6)}`
+    const script = document.createElement('script')
+    let settled = false
+
+    const cleanup = () => {
+      clearTimeout(timer)
+      script.remove()
+      try {
+        delete window[name]
+      } catch {
+        window[name] = undefined
+      }
+    }
+    const finish = (list) => {
+      if (settled) return
+      settled = true
+      cleanup()
+      resolve(Array.isArray(list) ? list : [])
+    }
+
+    const timer = setTimeout(() => finish([]), 2500)
+    window[name] = (data) => finish(data?.s || [])
+    script.onerror = () => finish([])
+    script.src = `https://suggestion.baidu.com/su?wd=${encodeURIComponent(q)}&cb=${name}&ie=utf-8&oe=utf-8`
+    document.head.appendChild(script)
+  })
+}
+
 async function fetchSuggestions(q) {
   const seq = ++suggestSeq
   try {
     const engine = activeEngineId.value
-    const response = await fetch(`/api/suggest?q=${encodeURIComponent(q)}&engine=${encodeURIComponent(engine)}`)
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const result = await response.json()
+    let raw = []
+    if (engine === 'baidu') {
+      raw = await baiduSuggestClient(q)
+    } else {
+      const response = await fetch(`/api/suggest?q=${encodeURIComponent(q)}&engine=${encodeURIComponent(engine)}`)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const result = await response.json()
+      raw = Array.isArray(result.data) ? result.data : []
+    }
     if (seq !== suggestSeq) return
-    const list = Array.isArray(result.data) ? result.data.filter(Boolean).slice(0, 8) : []
+    const list = [...new Set(raw.map((item) => String(item || '').trim()).filter(Boolean))].slice(0, 8)
     suggestions.value = list
     activeSuggestion.value = -1
     showSuggestions.value = list.length > 0
