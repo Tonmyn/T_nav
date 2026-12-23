@@ -56,8 +56,8 @@ export function useWeather() {
 
       const payload = { text: value, icon: iconUrl || '' }
       apply(payload)
-      // 城市名不是中文时说明反查暂时失败，不写缓存，下次访问重试
-      if (/[\u4e00-\u9fa5]/.test(value)) writeCache(payload)
+      // 中文城市名缺失时不写缓存，下次访问重试（不展示英文地名）
+      if (city && /[\u4e00-\u9fa5]/.test(city)) writeCache(payload)
     } catch {
       // 已有缓存时保留旧值；没有则保持隐藏
     }

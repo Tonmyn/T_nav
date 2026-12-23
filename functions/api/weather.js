@@ -7,6 +7,24 @@ const WEATHER_API = 'https://api.weatherapi.com/v1/current.json'
 const CACHE_TTL = 60 * 60 * 1000
 const CACHE_LIMIT = 500
 const weatherCache = new Map()
+// 中文城市名单独缓存 24 小时：天气刷新时即使反查偶发失败，也还能沿用上次的中文城市
+const CITY_CACHE_TTL = 24 * 60 * 60 * 1000
+const cityCache = new Map()
+
+function getCachedCity(key) {
+  const item = cityCache.get(key)
+  if (!item) return ''
+  if (Date.now() > item.expires) {
+    cityCache.delete(key)
+    return ''
+  }
+  return item.city
+}
+
+function setCachedCity(key, city) {
+  if (cityCache.size >= CACHE_LIMIT) cityCache.delete(cityCache.keys().next().value)
+  cityCache.set(key, { city, expires: Date.now() + CITY_CACHE_TTL })
+}
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -216,9 +234,12 @@ export default async function onRequestGet(context) {
     const current = data.current
     if (!current || current.temp_c == null) throw new Error('天气数据缺失')
 
-    const chineseCity = coordsCity || ipCity
+    const cityKey = `v2:${cacheKey}`
+    const chineseCity = coordsCity || ipCity || getCachedCity(cityKey)
+    if (coordsCity || ipCity) setCachedCity(cityKey, chineseCity)
     const payload = {
-      city: chineseCity || data.location?.name || '',
+      // 只展示中文城市；反查失败且无历史缓存时留空，不退回英文地名
+      city: chineseCity || '',
       condition: current.condition?.text || '',
       icon: current.condition?.icon ? `https:${current.condition.icon}` : '',
       temp: Math.round(current.temp_c),
